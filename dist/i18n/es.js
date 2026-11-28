@@ -1,5 +1,6 @@
 // Generated from the reviewed translation table. Keys are the English source strings.
 export default {
+"Warning: step 2 copies a lot of CT. 2.0 exports the whole connected piece, so ct-copy downloads the CT around all of it, not one tile. Estimate, not measured: about 50 GB (0.2 GB per 1024 × 1024 area, measured on 1.x, times about 245 such areas), roughly 1.5 hours at the 1.x copy speed, and hours of inference on CPU. Leave about 60 GB of free disk.": "Aviso: el paso 2 copia mucha CT. 2.0 exporta la pieza conexa entera, así que ct-copy descarga la CT de toda ella, no de una tesela. Estimación, sin medir: unos 50 GB (0,2 GB por área de 1024 × 1024, medido en 1.x, por unas 245 áreas así), alrededor de 1,5 horas a la velocidad de copia de 1.x y horas de inferencia en CPU. Deja unos 60 GB de disco libre.",
 "Next page": "Página siguiente",
 "The real scroll": "El rollo real",
 "Previous page": "Página anterior",
