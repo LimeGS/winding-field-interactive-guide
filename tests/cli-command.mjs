@@ -23,20 +23,19 @@ const value=(args,flag)=>args[args.indexOf(flag)+1];
 assert.deepEqual(mesh,['prepared','mesh','--config','paris4-remote.json','--output','runs/paris4-W-60']);
 assert.equal(flatten[0],'export-sheets');
 assert.equal(value(flatten,'--mesh-bundle'),value(mesh,'--output'));
-assert.equal(value(flatten,'--flattening-solver'),'lscm');
-assert.equal(value(flatten,'--scope'),'sheet');
-assert.equal(value(flatten,'--flattening-config'),'paris4-flattening.json');
+// 2.0 default: the render-ct sheet route. Lane-selecting flags would pick an experimental lane,
+// and settings that route does not read (ct/raster workers, memory_gib) are refused.
+for(const flag of ['--flattening-solver','--scope','--flattening-method','--flattening-config','--ct-workers','--raster-workers'])assert(!flatten.includes(flag),flag);
+assert.equal(value(flatten,'--pitch-um'),'9.6');assert.equal(value(flatten,'--workers'),'4');
 assert.match(value(flatten,'--source'),/PHercParis4\/volumes\/20260411134726-2\.400um/);
 assert.match(value(flatten,'--source'),/\.zarr\/2$/);
 assert.equal(value(flatten,'--voxel-um'),'9.6');
 assert.equal(value(flatten,'--level'),'0');
 // 2.0 always writes TIFXYZ and rejects the removed 1.x flags.
 for(const flag of ['--export-tifxyz','--no-export-tifxyz'])assert(!flatten.includes(flag),flag);
-assert.equal(value(flatten,'--ct-workers'),'4');assert.equal(value(flatten,'--raster-workers'),'4');
 assert(!flatten.includes('--levels'),'mesh bundle already binds the raw levels');
 assert.deepEqual(commandsFor({action:'mesh'}),[mesh]);
 const config=JSON.parse(readFileSync(new URL('../dist/examples/paris4-remote.json',import.meta.url)));
-const output=JSON.parse(readFileSync(new URL('../dist/examples/paris4-flattening.json',import.meta.url)));
 assert.equal(config.field.kind,'zarr-v2');
 assert.equal(config.field.support_policy,'stored');
 assert.match(config.field.url,/\/resolve\/6753c9812ec8c455401da69b4e758769e565e39f\/field.json$/);
@@ -44,9 +43,7 @@ assert.deepEqual(config.geometry.shape_zyx,[593,256,256]);
 assert.equal(config.geometry.voxel_um*config.geometry.spacing_xyz[0],307.2);
 assert.equal(config.levels.length,1);
 assert(Math.abs(config.levels[0]/config.geometry.sheet_step+60)<1e-12);
-assert.equal(output.output_frame.id,config.geometry.frame);
-assert.equal(output.output_frame.voxel_um,9.6);
-assert.equal(output.pitch_um,Number(value(flatten,'--voxel-um')));
+assert.equal(Number(value(flatten,'--pitch-um')),Number(value(flatten,'--voxel-um')),'flat image at the CT scale');
 assert.equal(config.geometry.voxel_um,Number(value(flatten,'--voxel-um')));
 const demo=commandsFor({tab:'demo'});
 assert.equal(demo[0][0],'doctor');assert.deepEqual(demo[1],['demo','--output','runs/demo']);

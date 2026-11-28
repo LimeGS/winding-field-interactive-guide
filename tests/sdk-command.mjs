@@ -32,13 +32,15 @@ assert.deepEqual(plan.filter(x=>x!=='--dry-run'),run[1]);
 console.log('Passed: pinned image, ink() runs as the reader in this folder, setup, comparison flags and plan/run toggle. No model inference or download executed.');
 
 // The handoff must resolve a real exported tile, including paths with spaces.
-const tile='exports/paris4-W-60/level-0000/render/tile with space/tifxyz';
-const [copy,infer]=inkCalls(sdkCommand('mesh'),cwd=>{mkdirSync(join(cwd,tile),{recursive:true});writeFileSync(join(cwd,tile,'meta.json'),'{}');});
-assert.deepEqual(copy,['ct-copy','--tifxyz',tile,'--out','data/ct.zarr']);
+// 2.0 exports one TIFXYZ per connected piece: level-0000/component-*/tifxyz.
+const tile='exports/paris4-W-60/level-0000/component 000000000000/tifxyz';
+const CT='s3://vesuvius-challenge-open-data/PHercParis4/volumes/20260411134726-2.400um-0.2m-78keV-masked.zarr/2';
+const [copy,infer]=inkCalls(`CT='${CT}'\n`+sdkCommand('mesh'),cwd=>{mkdirSync(join(cwd,tile),{recursive:true});writeFileSync(join(cwd,tile,'meta.json'),'{}');});
+assert.deepEqual(copy,['ct-copy','--tifxyz',tile,'--source',CT,'--voxel-um','9.6','--out','data/ct.zarr'],'2.0 meta.json records no CT address');
 assert.equal(infer[0],'infer');assert.equal(value(infer,'--tifxyz'),tile);
 assert.equal(value(infer,'--ct'),'data/ct.zarr');
 assert.equal(value(infer,'--profile'),'ink_9um@reader-v3');
 assert.equal(value(infer,'--out'),'runs/paris4-ink');
 // The image supplies the renderer, VILLA and its interpreter; the page must not.
 for(const flag of ['--renderer','--villa','--python'])assert(!infer.includes(flag),flag);
-console.log('Passed: mesh-to-ink handoff copies only the tile’s CT and infers on the actual exported tile, with space-safe quoting.');
+console.log('Passed: mesh-to-ink handoff copies only the piece’s CT from the given scan and infers on the actual exported piece, with space-safe quoting.');
