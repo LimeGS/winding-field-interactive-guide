@@ -1,10 +1,10 @@
-import { startI18n, t } from './i18n.js?v=20261130-cmd07';
-import { initSdkWorkbench } from './sdk-workbench.js?v=20261130-cmd07';
-import { initCliLab } from './cli-lab.js?v=20261130-cmd07';
-import { initColdOpen } from './cold-open.js?v=20261130-cmd07';
-import { initPager } from './pager.js?v=20261130-cmd07';
-import { windingColor, windingGradient } from './winding-colors.js?v=20261130-cmd07';
-import * as heroScene from './hero-render.js?v=20261130-cmd07';
+import { startI18n, t } from './i18n.js?v=20261130-cmd08';
+import { initSdkWorkbench } from './sdk-workbench.js?v=20261130-cmd08';
+import { initCliLab } from './cli-lab.js?v=20261130-cmd08';
+import { initColdOpen } from './cold-open.js?v=20261130-cmd08';
+import { initPager } from './pager.js?v=20261130-cmd08';
+import { windingColor, windingGradient } from './winding-colors.js?v=20261130-cmd08';
+import * as heroScene from './hero-render.js?v=20261130-cmd08';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -109,7 +109,7 @@ const heroCanvas = $('#hero-canvas');
 function heroRenderer(canvas){
   if('transferControlToOffscreen' in canvas&&typeof Worker!=='undefined'){
     try{
-      const worker=new Worker(new URL('./hero-worker.js?v=20261130-cmd07',import.meta.url),{type:'module'});
+      const worker=new Worker(new URL('./hero-worker.js?v=20261130-cmd08',import.meta.url),{type:'module'});
       const offscreen=canvas.transferControlToOffscreen();
       worker.postMessage({type:'init',canvas:offscreen},[offscreen]);
       let size=null;
@@ -182,25 +182,25 @@ function pipelineSVG(mode){
 }
 $$('[data-pipe-graphic]').forEach(el=>{el.innerHTML=pipelineSVG(el.dataset.pipeGraphic);});
 
-whenNear(document.getElementById('clues-lab'),()=>import('./clues-lab.js?v=20261130-cmd07').then(m=>m.initCluesLab()));
+whenNear(document.getElementById('clues-lab'),()=>import('./clues-lab.js?v=20261130-cmd08').then(m=>m.initCluesLab()));
 initColdOpen();
-whenNear(document.getElementById('field-lab'),()=>Promise.all([import('./field-lab.js?v=20261130-cmd07'),import('./compact-labs.js?v=20261130-cmd07')]).then(([field,compact])=>{field.initFieldLab();compact.compactField();}));
+whenNear(document.getElementById('field-lab'),()=>Promise.all([import('./field-lab.js?v=20261130-cmd08'),import('./compact-labs.js?v=20261130-cmd08')]).then(([field,compact])=>{field.initFieldLab();compact.compactField();}));
 initCliLab();
 // The "five knobs" notebook link sits in the command builder's form column.
 {const knobs=document.querySelector('#p-code-2 .page-body > details.deep-dive'),configs=document.querySelector('#cli-lab .cli-configs');if(knobs&&configs)configs.after(knobs);}
 initSdkWorkbench();
-whenNear(document.getElementById('ink-lab'),()=>Promise.all([import('./ink-lab.js?v=20261130-cmd07'),import('./compact-labs.js?v=20261130-cmd07')]).then(([ink,compact])=>{ink.initInkLab();compact.compactInk();}));
-whenNear(document.getElementById('ink-primer'),()=>import('./ink-primer.js?v=20261130-cmd07').then(m=>m.initInkPrimer()));
+whenNear(document.getElementById('ink-lab'),()=>Promise.all([import('./ink-lab.js?v=20261130-cmd08'),import('./compact-labs.js?v=20261130-cmd08')]).then(([ink,compact])=>{ink.initInkLab();compact.compactInk();}));
+whenNear(document.getElementById('ink-primer'),()=>import('./ink-primer.js?v=20261130-cmd08').then(m=>m.initInkPrimer()));
 
 // Real numerical computation on a tiny synthetic graph. The full Python core is not loaded.
 const NX=12,NY=6,N=NX*NY;
 $$('.legend-spectrum').forEach(swatch=>{swatch.style.background=windingGradient;});
 let solverState,solverGeneration=0,solverRunning=false;
 // Labels report the actual iterate. In this toy sheet_step = 1, so W = phi.
-function formatSolverValue(value){
+function formatSolverValue(value,digits=2){
   if(!Number.isFinite(value))return '—';
-  const label=value.toFixed(2);
-  return label==='-0.00'?'0.00':label;
+  const label=value.toFixed(digits);
+  return /^-0\.0*$/.test(label)?label.slice(1):label;
 }
 $('#solver-values-table').insertAdjacentHTML('beforeend',`<thead><tr><th scope="col">Row / sample</th>${Array.from({length:NX},(_,col)=>`<th scope="col">${col+1}</th>`).join('')}</tr></thead><tbody>${Array.from({length:NY},(_,row)=>`<tr><th scope="row">${row+1}</th>${Array.from({length:NX},(_,col)=>`<td data-solver-node="${row*NX+col}">0.00</td>`).join('')}</tr>`).join('')}</tbody>`);
 const solverValueCells=$$('[data-solver-node]');
@@ -290,15 +290,18 @@ function pcgStep(){
   s.z=s.r.map((v,i)=>v/s.diagonal[i]);const next=dot(s.r,s.z),beta=next/s.rz;
   for(let i=1;i<N;i++)s.p[i]=s.z[i]+beta*s.p[i];s.p[0]=0;s.rz=next;
 }
-function nodePosition(row,col,w,h,rem=16){
-  const padding=rem*2.25,top=rem*4,bottom=rem*1.75;
+function nodePosition(row,col,w,h,rem=16,compact=false){
+  const padding=rem*(compact?1.4:2.25),top=rem*4,bottom=rem*1.75;
   const x=padding+col/(NX-1)*(w-padding*2);
   const wave=Math.sin(col/(NX-1)*tau)*rem*.875+Math.sin(col*.8+row*.05)*rem*.4375;
   return [x,top+row/(NY-1)*(h-top-bottom)+wave];
 }
 const fieldColor=windingColor;
-function drawSolver(ctx,w,h,rem=16){
+function drawSolver(ctx,w,h,rem0=16){
   if(w<2||h<2)return;
+  // On a narrow screen all 12 columns stay in view: smaller labels with one decimal
+  // (the table below keeps two).
+  const compact=w<rem0*40,rem=compact?Math.min(rem0,w/30.5):rem0,digits=compact?1:2;
   ctx.clearRect(0,0,w,h);grid(ctx,w,h,rem*1.75);if(!solverState)return;
   const fontSize=rem,labelHeight=rem*1.5,nodeRadius=rem*.29;
   ctx.font=`500 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
@@ -306,17 +309,17 @@ function drawSolver(ctx,w,h,rem=16){
   const badNodes=new Set(solverState.edges.filter(edge=>edge.type==='bad').flatMap(edge=>[edge.a,edge.b]));
   for(const {a,b,type} of solverState.edges){
     if(type==='fibre')continue;
-    const pa=nodePosition(Math.floor(a/NX),a%NX,w,h,rem),pb=nodePosition(Math.floor(b/NX),b%NX,w,h,rem);
+    const pa=nodePosition(Math.floor(a/NX),a%NX,w,h,rem,compact),pb=nodePosition(Math.floor(b/NX),b%NX,w,h,rem,compact);
     ctx.beginPath();ctx.moveTo(...pa);ctx.lineTo(...pb);
     ctx.strokeStyle=type==='bad'?'#ff9374':fieldColor((solverState.phi[a]+solverState.phi[b])/2,type==='gradient'&&b===a+1?.7:.2);
     ctx.lineWidth=(type==='bad'?2:1)*rem/16;
     if(type==='bad')ctx.setLineDash([rem*.3125,rem*.25]);ctx.stroke();ctx.setLineDash([]);
   }
   for(let i=0;i<N;i++){
-    const p=nodePosition(Math.floor(i/NX),i%NX,w,h,rem),v=solverState.phi[i],bad=badNodes.has(i),off=solverState.done&&onWrongLayer(i);
+    const p=nodePosition(Math.floor(i/NX),i%NX,w,h,rem,compact),v=solverState.phi[i],bad=badNodes.has(i),off=solverState.done&&onWrongLayer(i);
     ctx.beginPath();ctx.arc(...p,nodeRadius,0,tau);ctx.fillStyle=fieldColor(v);ctx.fill();
     if(i===0||bad){ctx.beginPath();ctx.arc(...p,nodeRadius+rem*.24,0,tau);ctx.strokeStyle=bad?'#ff9374':'#ede9db';ctx.lineWidth=rem*.1;ctx.stroke();}
-    const label=formatSolverValue(v),labelWidth=ctx.measureText(label).width+rem*.625;
+    const label=formatSolverValue(v,digits),labelWidth=ctx.measureText(label).width+rem*(compact?.5:.625);
     const labelX=p[0]-labelWidth/2,labelY=p[1]-nodeRadius-rem*.45-labelHeight;
     ctx.beginPath();ctx.roundRect(labelX,labelY,labelWidth,labelHeight,rem*.3);
     ctx.fillStyle=bad?'#321c16':'#0a150e';ctx.fill();

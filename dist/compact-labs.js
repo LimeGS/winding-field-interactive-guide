@@ -28,8 +28,11 @@ export function compactInk() {
   const paint=left.querySelector('canvas');
   // The canvas is collapsed while measuring, so its own size cannot feed back into the result.
   const ct=right.querySelector('canvas');
-  function fitPaint(){const before=[paint.style.width,paint.style.height];paint.style.width='0px';paint.style.height='0px';const available=left.clientHeight-(left.querySelector('h4').getBoundingClientRect().height+4);if(available<=0){[paint.style.width,paint.style.height]=before;}else{const width=Math.min(left.clientWidth,available*1.5);paint.style.width=width+'px';paint.style.height=width/1.5+'px';}ct.style.width=paint.style.width;ct.style.height=paint.style.height;}
+  // On a phone the panel has no fixed height: the canvas takes the full width instead.
+  const phone=window.matchMedia('(max-width:50rem)');
+  function fitPaint(){if(phone.matches){const width=left.clientWidth;if(width>0){paint.style.width=width+'px';paint.style.height=width/1.5+'px';ct.style.width=paint.style.width;ct.style.height=paint.style.height;}return;}const before=[paint.style.width,paint.style.height];paint.style.width='0px';paint.style.height='0px';const available=left.clientHeight-(left.querySelector('h4').getBoundingClientRect().height+4);if(available<=0){[paint.style.width,paint.style.height]=before;}else{const width=Math.min(left.clientWidth,available*1.5);paint.style.width=width+'px';paint.style.height=width/1.5+'px';}ct.style.width=paint.style.width;ct.style.height=paint.style.height;}
   new ResizeObserver(fitPaint).observe(left);
+  phone.addEventListener('change',fitPaint);
   brushTools[1].classList.add('mask-secondary-tools');brushTools[0].append(maskControls.querySelector('#ink-clear'));
   const switcher=document.createElement('div');switcher.className='ink-tools ink-view-switch';switcher.innerHTML='<button class="ink-tool" aria-pressed="true">Reference / paint</button><button class="ink-tool" aria-pressed="false">CT stack</button>';
   const visual=document.createElement('div');visual.className='ink-mask-visual';visual.append(left,right);grid.replaceChildren(visual,maskControls);visual.prepend(switcher);

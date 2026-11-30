@@ -2150,3 +2150,18 @@ html{overflow-anchor:none}
   .page :is(#cli-lab,#ink-sdk-guide) .cli-actions{position:static;grid-column:2;grid-row:1;align-self:center;padding:0 .625rem 0 0}
   .page :is(#cli-lab,#ink-sdk-guide) .cli-command{grid-column:1 / -1;grid-row:2}
 }
+
+/* 03 · solver on narrow screens: the chart draws compact labels (main.js) so all 12
+   columns fit without sideways scrolling; legend and buttons stay aligned. */
+.page .solver-visual .solver-chart-scroll canvas{min-width:0}
+.page .solver-scroll-hint{display:none!important}
+@media (max-width:50rem){
+  .page .solver-visual .solver-legend{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;justify-content:start;text-align:left;gap:.375rem;padding-inline:1.25rem}
+  .page .solver-visual .solver-legend>*{display:flex;align-items:center;gap:.5rem;margin:0;line-height:1.4}
+  .page .solver-visual .solver-legend>*>:first-child{flex-shrink:0;margin-right:0}
+  .page .solver-controls .solver-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem}
+  .page .solver-controls .solver-actions #solver-run{grid-column:1 / -1;gap:.75rem}
+  .page .solver-controls .solver-actions .button{min-width:0;white-space:normal;text-align:center}
+}
+/* 04 · unwrap on phones: the mask switch lines up with the slider and button. */
+@media (max-width:50rem){.page .unwrap-controls .toggle-control{width:100%;margin-inline:0;justify-content:flex-start;justify-self:stretch}}
