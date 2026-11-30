@@ -1,10 +1,10 @@
-import { startI18n, t } from './i18n.js?v=20261130-cmd06';
-import { initSdkWorkbench } from './sdk-workbench.js?v=20261130-cmd06';
-import { initCliLab } from './cli-lab.js?v=20261130-cmd06';
-import { initColdOpen } from './cold-open.js?v=20261130-cmd06';
-import { initPager } from './pager.js?v=20261130-cmd06';
-import { windingColor, windingGradient } from './winding-colors.js?v=20261130-cmd06';
-import * as heroScene from './hero-render.js?v=20261130-cmd06';
+import { startI18n, t } from './i18n.js?v=20261130-cmd07';
+import { initSdkWorkbench } from './sdk-workbench.js?v=20261130-cmd07';
+import { initCliLab } from './cli-lab.js?v=20261130-cmd07';
+import { initColdOpen } from './cold-open.js?v=20261130-cmd07';
+import { initPager } from './pager.js?v=20261130-cmd07';
+import { windingColor, windingGradient } from './winding-colors.js?v=20261130-cmd07';
+import * as heroScene from './hero-render.js?v=20261130-cmd07';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -100,14 +100,16 @@ function grid(ctx,w,h,spacing=35) {
 }
 
 // An illustrative rolled sheet. Its style switches are not CT measurements.
-let heroMode = 'layers', rotation = -.36;
+// The cover scroll always uses the illustrative layer colours.
+const heroMode = 'layers';
+let rotation = -.36;
 const heroCanvas = $('#hero-canvas');
 // Drawing happens in a background worker where the browser allows it, so the
 // rotating cover never blocks scrolling or typing. Older browsers draw here.
 function heroRenderer(canvas){
   if('transferControlToOffscreen' in canvas&&typeof Worker!=='undefined'){
     try{
-      const worker=new Worker(new URL('./hero-worker.js?v=20261130-cmd06',import.meta.url),{type:'module'});
+      const worker=new Worker(new URL('./hero-worker.js?v=20261130-cmd07',import.meta.url),{type:'module'});
       const offscreen=canvas.transferControlToOffscreen();
       worker.postMessage({type:'init',canvas:offscreen},[offscreen]);
       let size=null;
@@ -127,11 +129,6 @@ function heroRenderer(canvas){
   return responsiveCanvas(canvas,(ctx,w,h)=>drawHeroScene(ctx,w,h,rotation,heroMode));
 }
 const hero = heroRenderer(heroCanvas);
-$$('[data-hero-mode]').forEach(b=>b.addEventListener('click',()=>{
-  heroMode=b.dataset.heroMode;
-  $$('[data-hero-mode]').forEach(el=>{const active=el===b;el.classList.toggle('active',active);el.setAttribute('aria-pressed',String(active));});
-  hero.draw();
-}));
 const heroMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let dragStart=null, spinPaused=false, heroVisible=false, heroFrame=0, lastHeroFrame=0;
 function updateHeroMotion() {
@@ -185,15 +182,15 @@ function pipelineSVG(mode){
 }
 $$('[data-pipe-graphic]').forEach(el=>{el.innerHTML=pipelineSVG(el.dataset.pipeGraphic);});
 
-whenNear(document.getElementById('clues-lab'),()=>import('./clues-lab.js?v=20261130-cmd06').then(m=>m.initCluesLab()));
+whenNear(document.getElementById('clues-lab'),()=>import('./clues-lab.js?v=20261130-cmd07').then(m=>m.initCluesLab()));
 initColdOpen();
-whenNear(document.getElementById('field-lab'),()=>Promise.all([import('./field-lab.js?v=20261130-cmd06'),import('./compact-labs.js?v=20261130-cmd06')]).then(([field,compact])=>{field.initFieldLab();compact.compactField();}));
+whenNear(document.getElementById('field-lab'),()=>Promise.all([import('./field-lab.js?v=20261130-cmd07'),import('./compact-labs.js?v=20261130-cmd07')]).then(([field,compact])=>{field.initFieldLab();compact.compactField();}));
 initCliLab();
 // The "five knobs" notebook link sits in the command builder's form column.
 {const knobs=document.querySelector('#p-code-2 .page-body > details.deep-dive'),configs=document.querySelector('#cli-lab .cli-configs');if(knobs&&configs)configs.after(knobs);}
 initSdkWorkbench();
-whenNear(document.getElementById('ink-lab'),()=>Promise.all([import('./ink-lab.js?v=20261130-cmd06'),import('./compact-labs.js?v=20261130-cmd06')]).then(([ink,compact])=>{ink.initInkLab();compact.compactInk();}));
-whenNear(document.getElementById('ink-primer'),()=>import('./ink-primer.js?v=20261130-cmd06').then(m=>m.initInkPrimer()));
+whenNear(document.getElementById('ink-lab'),()=>Promise.all([import('./ink-lab.js?v=20261130-cmd07'),import('./compact-labs.js?v=20261130-cmd07')]).then(([ink,compact])=>{ink.initInkLab();compact.compactInk();}));
+whenNear(document.getElementById('ink-primer'),()=>import('./ink-primer.js?v=20261130-cmd07').then(m=>m.initInkPrimer()));
 
 // Real numerical computation on a tiny synthetic graph. The full Python core is not loaded.
 const NX=12,NY=6,N=NX*NY;
