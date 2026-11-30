@@ -1008,4 +1008,5 @@ export default {
 "Field grid: 199 × 87 × 87 points, about 305 µm apart (307.2 µm is the maximum spacing).": "Rejilla del campo: 199 × 87 × 87 puntos, separados unos 305 µm (307,2 µm es el máximo).",
 "Not measured yet: run time, GPU memory and peak disk. The CT (about 63 GB) streams and is not stored.": "Aún sin medir: tiempo, memoria de GPU y disco máximo. La CT (unos 63 GB) se lee en streaming y no se guarda.",
 "Output: runs/paris4-center, with its receipt in FIELD.json. If it stops, wf resume runs/paris4-center continues with the same settings.": "Resultado: runs/paris4-center, con su recibo en FIELD.json. Si se detiene, wf resume runs/paris4-center continúa con los mismos ajustes.",
+"Keep reading": "Seguir leyendo"
 };

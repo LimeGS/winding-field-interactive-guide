@@ -1,10 +1,10 @@
-import { startI18n, t } from './i18n.js?v=20261130-cmd08';
-import { initSdkWorkbench } from './sdk-workbench.js?v=20261130-cmd08';
-import { initCliLab } from './cli-lab.js?v=20261130-cmd08';
-import { initColdOpen } from './cold-open.js?v=20261130-cmd08';
-import { initPager } from './pager.js?v=20261130-cmd08';
-import { windingColor, windingGradient } from './winding-colors.js?v=20261130-cmd08';
-import * as heroScene from './hero-render.js?v=20261130-cmd08';
+import { startI18n, t } from './i18n.js?v=20261130-cmd09';
+import { initSdkWorkbench } from './sdk-workbench.js?v=20261130-cmd09';
+import { initCliLab } from './cli-lab.js?v=20261130-cmd09';
+import { initColdOpen } from './cold-open.js?v=20261130-cmd09';
+import { initPager } from './pager.js?v=20261130-cmd09';
+import { windingColor, windingGradient } from './winding-colors.js?v=20261130-cmd09';
+import * as heroScene from './hero-render.js?v=20261130-cmd09';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -109,7 +109,7 @@ const heroCanvas = $('#hero-canvas');
 function heroRenderer(canvas){
   if('transferControlToOffscreen' in canvas&&typeof Worker!=='undefined'){
     try{
-      const worker=new Worker(new URL('./hero-worker.js?v=20261130-cmd08',import.meta.url),{type:'module'});
+      const worker=new Worker(new URL('./hero-worker.js?v=20261130-cmd09',import.meta.url),{type:'module'});
       const offscreen=canvas.transferControlToOffscreen();
       worker.postMessage({type:'init',canvas:offscreen},[offscreen]);
       let size=null;
@@ -182,15 +182,15 @@ function pipelineSVG(mode){
 }
 $$('[data-pipe-graphic]').forEach(el=>{el.innerHTML=pipelineSVG(el.dataset.pipeGraphic);});
 
-whenNear(document.getElementById('clues-lab'),()=>import('./clues-lab.js?v=20261130-cmd08').then(m=>m.initCluesLab()));
+whenNear(document.getElementById('clues-lab'),()=>import('./clues-lab.js?v=20261130-cmd09').then(m=>m.initCluesLab()));
 initColdOpen();
-whenNear(document.getElementById('field-lab'),()=>Promise.all([import('./field-lab.js?v=20261130-cmd08'),import('./compact-labs.js?v=20261130-cmd08')]).then(([field,compact])=>{field.initFieldLab();compact.compactField();}));
+whenNear(document.getElementById('field-lab'),()=>Promise.all([import('./field-lab.js?v=20261130-cmd09'),import('./compact-labs.js?v=20261130-cmd09')]).then(([field,compact])=>{field.initFieldLab();compact.compactField();}));
 initCliLab();
 // The "five knobs" notebook link sits in the command builder's form column.
 {const knobs=document.querySelector('#p-code-2 .page-body > details.deep-dive'),configs=document.querySelector('#cli-lab .cli-configs');if(knobs&&configs)configs.after(knobs);}
 initSdkWorkbench();
-whenNear(document.getElementById('ink-lab'),()=>Promise.all([import('./ink-lab.js?v=20261130-cmd08'),import('./compact-labs.js?v=20261130-cmd08')]).then(([ink,compact])=>{ink.initInkLab();compact.compactInk();}));
-whenNear(document.getElementById('ink-primer'),()=>import('./ink-primer.js?v=20261130-cmd08').then(m=>m.initInkPrimer()));
+whenNear(document.getElementById('ink-lab'),()=>Promise.all([import('./ink-lab.js?v=20261130-cmd09'),import('./compact-labs.js?v=20261130-cmd09')]).then(([ink,compact])=>{ink.initInkLab();compact.compactInk();}));
+whenNear(document.getElementById('ink-primer'),()=>import('./ink-primer.js?v=20261130-cmd09').then(m=>m.initInkPrimer()));
 
 // Real numerical computation on a tiny synthetic graph. The full Python core is not loaded.
 const NX=12,NY=6,N=NX*NY;
@@ -366,14 +366,17 @@ function drawUnwrap(ctx,w,h,rem=16){
   ctx.font=`${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
   const footerLines=canvasTextLines(ctx,'SYNTHETIC PATTERN / FIXED MATERIAL COORDINATES',Math.max(fontSize,w-inset*2));
   const footerTop=h-inset-footerLines.length*lineHeight;
+  // On narrow canvases the surface is drawn in the space above the footer caption, so the
+  // two never overlap (wide canvases already leave room for it).
+  const room=w<640?footerTop-inset*.5:h;
   const cols=58,rows=28,cells=[];
   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-    const u=x/cols,v=y/rows,mid=surfaceProject(u+.5/cols,v+.5/rows,w,h);
+    const u=x/cols,v=y/rows,mid=surfaceProject(u+.5/cols,v+.5/rows,w,room);
     cells.push({u,v,depth:mid[2],x,y});
   }
   cells.sort((a,b)=>b.depth-a.depth);
   for(const {u,v,x,y} of cells){
-    const p=[surfaceProject(u,v,w,h),surfaceProject(u+1/cols,v,w,h),surfaceProject(u+1/cols,v+1/rows,w,h),surfaceProject(u,v+1/rows,w,h)];
+    const p=[surfaceProject(u,v,w,room),surfaceProject(u+1/cols,v,w,room),surfaceProject(u+1/cols,v+1/rows,w,room),surfaceProject(u,v+1/rows,w,room)];
     const kind=cellKind(u+.5/cols,v+.5/rows);
     let fill;
     if(kind.missing)fill=unwrapMask?((x+y)%2?'#a55f4e':'#e69a7e'):'#111711';
@@ -386,14 +389,14 @@ function drawUnwrap(ctx,w,h,rem=16){
   }
   ctx.strokeStyle='#d7edbd3b';ctx.lineWidth=.7;
   for(let j=0;j<=8;j++){
-    ctx.beginPath();for(let i=0;i<=60;i++){const p=surfaceProject(i/60,j/8,w,h);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.stroke();
+    ctx.beginPath();for(let i=0;i<=60;i++){const p=surfaceProject(i/60,j/8,w,room);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.stroke();
   }
   for(let j=0;j<=12;j++){
-    ctx.beginPath();for(let i=0;i<=30;i++){const p=surfaceProject(j/12,i/30,w,h);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.stroke();
+    ctx.beginPath();for(let i=0;i<=30;i++){const p=surfaceProject(j/12,i/30,w,room);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.stroke();
   }
   const labelPaddingX=rem*.5,labelPaddingY=rem*.375,labelLineHeight=fontSize*1.25;
   function makeLabel(u,v,text,color){
-    const point=surfaceProject(u,v,w,h),lines=canvasTextLines(ctx,text,Math.max(fontSize,w-inset*2-labelPaddingX*2));
+    const point=surfaceProject(u,v,w,room),lines=canvasTextLines(ctx,text,Math.max(fontSize,w-inset*2-labelPaddingX*2));
     const width=Math.max(...lines.map(line=>ctx.measureText(line).width))+labelPaddingX*2,height=lines.length*labelLineHeight+labelPaddingY*2;
     return {point,lines,color,width,height,x:clamp(point[0]-width/2,inset,w-inset-width),y:clamp(point[1]-height/2,inset,footerTop-inset-height)};
   }
@@ -432,6 +435,35 @@ $('#unwrap-play').addEventListener('click',()=>{
   function frame(now){if(generation!==unwrapAnimation)return;const t=clamp((now-started)/1400,0,1),e=t*t*(3-2*t);unwrapFraction=lerp(start,target,e);updateUnwrap();if(t<1)requestAnimationFrame(frame);}
   requestAnimationFrame(frame);
 });
+
+// Phones: the cover's first screen ends where the bottom bar starts. The figure grows
+// to fill it, so the opening question begins below the bar instead of half under it.
+(function fitCoverFigure(){
+  const cover=document.querySelector('.page-cover'),spec=cover&&cover.querySelector('.hero-specimen'),canvas=spec&&spec.querySelector('canvas');
+  if(!canvas)return;
+  const phone=window.matchMedia('(max-width:60rem)');
+  let width=0;
+  function fit(){
+    canvas.style.height='';
+    if(!phone.matches)return;
+    const rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+    const bar=(document.querySelector('.pager')||{}).offsetHeight||60;
+    const room=document.documentElement.clientHeight-bar;
+    const bottom=spec.getBoundingClientRect().bottom-cover.getBoundingClientRect().top;
+    const height=canvas.getBoundingClientRect().height+room-bottom;
+    canvas.style.height=Math.round(clamp(height,14*rem,34*rem))+'px';
+  }
+  // Fit again when the width or the text above changes, not when a phone's toolbar
+  // hides on scroll (height only), so the cover never jumps under the reader's finger.
+  window.addEventListener('resize',()=>{if(window.innerWidth!==width){width=window.innerWidth;fit();}});
+  if(typeof ResizeObserver!=='undefined'){
+    let seen='';
+    const watch=new ResizeObserver(()=>{const key=[...cover.querySelectorAll('.site-header,.hero .eyebrow,.hero h1')].map(el=>el.offsetHeight).join();if(key!==seen){seen=key;fit();}});
+    cover.querySelectorAll('.site-header,.hero .eyebrow,.hero h1').forEach(el=>watch.observe(el));
+  }
+  width=window.innerWidth;fit();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+})();
 
 // Translate the finished page (no-op in English) and keep later text translated.
 startI18n();
