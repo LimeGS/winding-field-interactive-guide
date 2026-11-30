@@ -2122,3 +2122,31 @@ html{overflow-anchor:none}
 @media (prefers-reduced-motion:reduce){.pager-next.pager-action{animation:none;box-shadow:0 0 0 4px #d3f87a59}}
 /* Phone: a long action label in Next wraps instead of crushing the page counter. */
 @media (max-width:50rem){.pager-next.pager-action .pager-btn-label{font-size:.9375rem;white-space:normal;line-height:1.2}.pager-next.pager-action{max-width:62%}}
+
+/* 06 · command labs (geometry and ink): one aligned layout, final pass.
+   Tabs span the lab; two equal columns start at the same line; the left column flows
+   with no stretched gaps; long command lines wrap with a hanging indent instead of
+   scrolling; the GitHub button sits centred inside the terminal's title bar. */
+.page .command-workbench .cli-command{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden}
+.page .command-workbench .cli-command .ln{display:block;padding-left:6ch;text-indent:-6ch}
+/* A quoted string moves to the next line whole, and wraps inside only if it is wider than the box. */
+.page .command-workbench .cli-command .tok-str{display:inline-block;max-width:100%;text-indent:0;vertical-align:top}
+@container cli-lab (min-width:36.01rem){
+  .page .command-workbench .cli-tabs{display:flex;flex-wrap:nowrap;width:100%}
+  .page .command-workbench .cli-tab{flex:1 1 0;min-width:0;text-align:center}
+}
+@media (min-width:75rem){
+  .page :is(#cli-lab,#ink-sdk-guide) .cli-tabs{margin-bottom:1rem}
+  .page :is(#cli-lab,#ink-sdk-guide) .cli-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:2rem;row-gap:0;align-items:start}
+  .page :is(#cli-lab,#ink-sdk-guide) .cli-grid>div:first-child{display:flex;flex-direction:column;grid-column:1;grid-row:1}
+  .page :is(#cli-lab,#ink-sdk-guide) .cli-grid>div:first-child>*{grid-column:auto;grid-row:auto}
+  .page :is(#cli-lab,#ink-sdk-guide) .cli-grid>div:nth-child(2){grid-column:2;grid-row:1}
+  .page :is(#cli-lab,#ink-sdk-guide) .cli-grid>div:first-child>.cli-heading{margin-top:0}
+  .page :is(#cli-lab,#ink-sdk-guide) .cli-description{max-width:none}
+  .page :is(#cli-lab,#ink-sdk-guide) .cli-grid>div:first-child>.deep-dive{margin-top:.5rem}
+  .page :is(#cli-lab,#ink-sdk-guide) .cli-grid>div:first-child>.cli-facts{grid-template-columns:1fr;margin-top:1rem;gap:.6rem}
+  .page :is(#cli-lab,#ink-sdk-guide) .cli-console{display:grid;grid-template-columns:minmax(0,1fr) auto;position:static}
+  .page :is(#cli-lab,#ink-sdk-guide) .cli-bar{grid-column:1 / -1;grid-row:1;min-height:3rem}
+  .page :is(#cli-lab,#ink-sdk-guide) .cli-actions{position:static;grid-column:2;grid-row:1;align-self:center;padding:0 .625rem 0 0}
+  .page :is(#cli-lab,#ink-sdk-guide) .cli-command{grid-column:1 / -1;grid-row:2}
+}
