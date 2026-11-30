@@ -1,4 +1,4 @@
-import { highlightShell } from './highlight.js?v=20261130-cmd05';
+import { highlightShell } from './highlight.js?v=20261130-cmd06';
 // The official release image: GPU (CUDA) by default; the same tag with -cpu runs without a GPU.
 export const CLI_VERSION = '2.0.1';
 export const CLI_IMAGE = `ghcr.io/limegs/winding-field-cli:${CLI_VERSION}`;
