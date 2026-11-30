@@ -74,8 +74,8 @@ for t in tests/*.mjs; do node "$t"; done
 needs winding-field-cli and ink-sdk checkouts and their dependencies
 (see [docs/paris4-example.md](docs/paris4-example.md)).
 
-Facts and commands were checked against winding-field `2549393` (the revision
-winding-field-cli pins), winding-field-cli `a454f05` and ink-sdk `v0.1.1`. The full
+Facts and commands were checked against winding-field `v2.0.1`,
+winding-field-cli `v2.0.1` and ink-sdk `v0.1.1`. The full
 source list is on the site.
 
 ## Data and credits
