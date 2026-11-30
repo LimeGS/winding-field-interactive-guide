@@ -1021,7 +1021,7 @@
 #ink-lab .ink-train-grid .ink-lab-panel:not(:last-child)::after {content:'→';position:absolute;right:-20px;top:47%;font-size:22px;color:var(--lime)}
 #ink-lab .ink-train-grid[data-phase="0"]>.ink-lab-panel:nth-child(1),#ink-lab .ink-train-grid[data-phase="1"]>.ink-lab-panel:nth-child(2),#ink-lab .ink-train-grid[data-phase="2"]>.ink-lab-panel:nth-child(3),#ink-lab .ink-train-grid[data-phase="3"]>.ink-lab-panel:nth-child(2) {opacity:1}
 #ink-lab [data-panel="1"]>.ink-console {grid-column:1/-1;grid-row:5;display:grid;grid-template-columns:minmax(240px,.85fr) minmax(0,1.5fr) 130px;gap:12px;align-items:center;border-left:0;border-top:1px solid var(--line);padding:8px 0 0}
-#ink-lab [data-panel="1"] .ink-training-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:0}
+#ink-lab [data-panel="1"] .ink-training-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:0}
 #ink-lab [data-panel="1"] .ink-training-metrics>div {display:block;padding:5px 8px}
 #ink-lab [data-panel="1"] .ink-training-metrics strong {font-size:17px;line-height:1.4}
 #ink-lab [data-panel="1"] .ink-training-progress {display:none}
@@ -1035,7 +1035,7 @@
  #ink-lab .ink-train-grid .ink-lab-panel {opacity:1}
  #ink-lab .ink-train-grid .ink-lab-panel::after {display:none}
  #ink-lab [data-panel="1"]>.ink-console {display:flex;flex-direction:column;align-items:stretch;gap:5px;padding-top:4px}
- #ink-lab [data-panel="1"] .ink-training-metrics {grid-template-columns:repeat(4,minmax(0,1fr))}
+ #ink-lab [data-panel="1"] .ink-training-metrics {grid-template-columns:repeat(3,minmax(0,1fr))}
  #ink-lab [data-panel="1"] .ink-training-metrics>div {padding:3px}
  #ink-lab [data-panel="1"] .ink-training-metrics span {font-size:8px;line-height:1.2}
  #ink-lab [data-panel="1"] .ink-training-metrics strong {font-size:13px}
@@ -2104,3 +2104,11 @@ html{overflow-anchor:none}
 @media (max-width:50rem){#ink-lab .ink-view-slice{margin-left:0}}
 /* Phone tabs: keep the short labels (the larger desktop tab text is desktop-only). */
 @media (max-width:800px){#p-ink-4 #ink-lab .ink-lab-steps button{font-size:0;padding:6px 2px;min-height:30px;gap:3px}#p-ink-4 #ink-lab .ink-lab-steps button span{font-size:10px}}
+/* Experiment 04: the next action lives in the bottom Next button only (pager-action);
+   the bar above keeps the status text and progress. */
+#ink-lab .ink-bar-cta{display:none!important}
+.pager-next.pager-action .pager-btn-label{font-size:1.0625rem}
+.pager-next.pager-action{animation:ink-cta-ready 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.pager-next.pager-action{animation:none;box-shadow:0 0 0 4px #d3f87a59}}
+/* Phone: a long action label in Next wraps instead of crushing the page counter. */
+@media (max-width:50rem){.pager-next.pager-action .pager-btn-label{font-size:.9375rem;white-space:normal;line-height:1.2}.pager-next.pager-action{max-width:62%}}

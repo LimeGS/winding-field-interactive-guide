@@ -991,4 +991,6 @@ export default {
 "ink on the surface": "encre sur la surface",
 "this sheet": "cette feuille",
 "The stack is centred on the surface, so the ink shows near the middle slices.": "La pile est centrée sur la surface : l’encre apparaît donc près des coupes centrales.",
+"AUC · YOUR LABELS": "AUC · VOS ÉTIQUETTES",
+"Area under the ROC curve on your labelled pixels: 0.5 is chance, 1 means every ink pixel scores above every background pixel.": "Aire sous la courbe ROC sur vos pixels étiquetés : 0,5 correspond au hasard ; 1 signifie que chaque pixel d’encre obtient un score supérieur à chaque pixel de fond.",
 };

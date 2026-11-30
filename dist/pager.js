@@ -147,6 +147,13 @@ export function initPager() {
     return found;
   }
 
+  // A page can offer its next action (a button marked data-pager-action). While that
+  // button is shown and enabled, Next becomes that action, so the page has one call to action.
+  function actionOf(index) {
+    const buttons = pages[index] ? [...pages[index].querySelectorAll('[data-pager-action]')] : [];
+    return buttons.find(button => !button.hidden && !button.disabled) || null;
+  }
+
   function update(force = false) {
     const index = measure();
     if (index === current && !force) return;
@@ -160,9 +167,19 @@ export function initPager() {
     const steps = stepsOf(index);
     const nextStep = steps && steps.at < steps.tabs.length - 1 ? clean(steps.tabs[steps.at + 1]) : '';
     const backStep = steps && steps.at > 0 ? clean(steps.tabs[steps.at - 1]) : '';
-    const restart = last && !nextStep;
+    const action = nextStep ? null : actionOf(index);
+    const restart = last && !nextStep && !action;
     back.disabled = index === 0 && !backStep;
     next.classList.toggle('pager-restart', restart);
+    next.classList.toggle('pager-action', !!action);
+    if (action) {
+      // The action's own words, already in the page's language, without its arrow.
+      const words = clean(action).replace(/[→↻↺]/g, '').trim();
+      next.querySelector('.pager-btn-label').textContent = words;
+      next.querySelector('.pager-next-title').textContent = '';
+      next.querySelector('.pager-next-icon').textContent = '→';
+      next.setAttribute('aria-label', words);
+    } else {
     const nextLabel = restart ? 'Start over' : index === 0 && !nextStep ? 'Start reading' : 'Next';
     next.querySelector('.pager-btn-label').textContent = nextLabel;
     // Step names come from the tabs, already in the page's language.
@@ -170,6 +187,7 @@ export function initPager() {
     next.querySelector('.pager-next-icon').textContent = restart ? '↺' : '→';
     // Accessible names start with the visible words, so voice control matches them.
     next.setAttribute('aria-label', restart ? t('Start over') : `${t(nextLabel)}: ${nextStep || t(pages[index + 1].dataset.title)}`);
+    }
     back.setAttribute('aria-label', backStep ? `${t('Back')}: ${backStep}` : index === 0 ? t('Back') : `${t('Back')}: ${t(pages[index - 1].dataset.title)}`);
 
     links.forEach((link, i) => {
@@ -213,11 +231,12 @@ export function initPager() {
   window.addEventListener('resize', schedule, { passive: true });
 
   back.addEventListener('click', () => advance(-1));
-  next.addEventListener('click', () => advance(1));
+  next.addEventListener('click', () => { const action = actionOf(current); if (action) action.click(); else advance(1); });
   // A step chosen any way (tab, keys, Next) relabels Next and Back.
+  // So does a page action that appears, disappears, or becomes ready.
   new MutationObserver(records => {
-    if (records.some(record => record.target.closest('[data-pager-steps]'))) update(true);
-  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+    if (records.some(record => record.target.closest('[data-pager-steps]') || record.target.matches('[data-pager-action]'))) update(true);
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['aria-selected', 'hidden', 'disabled'] });
   links.forEach((link, i) => link.addEventListener('click', event => { event.preventDefault(); go(chapters[i].pages[0]); }));
 
   // In-page links to a page or chapter use the same smooth, snapped move.

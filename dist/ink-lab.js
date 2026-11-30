@@ -22,17 +22,17 @@ export function initInkLab() {
           <div class="ink-tools"><button class="ink-secondary" id="ink-example">Add example labels</button><button class="ink-secondary" id="ink-clear">Clear mask</button></div></div>
           <div class="ink-lab-panel"><h4>THE SAME AREA / SYNTHETIC CT STACK</h4><canvas id="ink-volume" class="ink-canvas" width="1296" height="864" role="img" aria-label="Three synthetic CT slices sampled around the same papyrus surface"></canvas><label class="ink-label-control">CT slice <input id="ink-depth" type="range" min="0" max="2" value="1"><output id="ink-depth-value">2 of 3</output></label><p class="ink-caption">Your labels give the answers at known locations. The network receives local measurements from these slices, not the bright reference strokes or the shape of a letter.</p></div>
         </div>
-        <div class="ink-lab-actions"><button class="button button-primary" id="ink-start" disabled>Train with my mask <span aria-hidden="true">→</span></button></div>
+        <div class="ink-lab-actions"><button class="button button-primary" id="ink-start" data-pager-action disabled>Train with my mask <span aria-hidden="true">→</span></button></div>
       </div>
       <div data-panel="1" hidden>
         <div class="ink-run-head"><h3>Learn by comparing a prediction with known labels.</h3></div><ol class="ink-learning-loop" aria-label="Learning cycle"><li data-learning-phase="0" aria-current="step">1 · Sample <span>→</span></li><li data-learning-phase="1">2 · Predict <span>→</span></li><li data-learning-phase="2">3 · Compare <span>→</span></li><li data-learning-phase="3">4 · Adjust weights <span>↶</span></li></ol><p class="ink-phase" id="ink-phase">Choose a labelled location, then follow its CT measurements through the network.</p>
-        <div class="ink-lab-actions"><button class="button button-primary" id="ink-play">Pause learning</button><button class="ink-secondary" id="ink-step">One step</button><label class="ink-label-control">Speed <select id="ink-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label><button class="ink-secondary" id="ink-retrain" hidden>Train again <span aria-hidden="true">↻</span></button><button class="button button-primary" id="ink-test" hidden>Test on fragment B <span aria-hidden="true">→</span></button></div>
+        <div class="ink-lab-actions"><button class="button button-primary" id="ink-play">Pause learning</button><button class="ink-secondary" id="ink-step">One step</button><label class="ink-label-control">Speed <select id="ink-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label><button class="ink-secondary" id="ink-retrain" hidden>Train again <span aria-hidden="true">↻</span></button><button class="button button-primary" id="ink-test" data-pager-action hidden>Test on fragment B <span aria-hidden="true">→</span></button></div>
         <div class="ink-train-grid">
           <div class="ink-lab-panel"><h4>INPUT / FRAGMENT A · CT PATCH</h4><canvas id="ink-training-input" class="ink-canvas" width="864" height="864" role="img" aria-label="CT stack with the currently sampled training location and magnified local slices"></canvas></div>
           <div class="ink-lab-panel ink-network-panel"><h4>MODEL / FORWARD + FEEDBACK</h4><canvas id="ink-network" class="ink-network" width="864" height="864" role="img" aria-label="A neural network with four local measurements, eight hidden units and one ink probability"></canvas></div>
           <div class="ink-lab-panel"><h4>COMPARE / TRAINING FRAGMENT A</h4><p class="ink-match-note">Orange box: the sampled point. Coral: ink. Mint: background.</p><canvas id="ink-training-output" class="ink-canvas" width="864" height="864" role="img" aria-label="Your known labels and the current prediction on fragment A, at the same scale, with the same sampled point highlighted"></canvas></div>
         </div>
-        <div class="ink-training-metrics"><div><span>TRAINING ROUNDS</span><strong id="ink-epoch">0 / 120</strong></div><div><span>LABEL LOSS</span><strong id="ink-loss">—</strong></div><div><span>SAMPLED LABEL</span><strong id="ink-label">—</strong></div><div><span>INK PROBABILITY</span><strong id="ink-probability" title="Probability at one sampled point, not model accuracy">—</strong></div></div>
+        <div class="ink-training-metrics"><div><span>TRAINING ROUNDS</span><strong id="ink-epoch">0 / 120</strong></div><div><span>LABEL LOSS</span><strong id="ink-loss">—</strong></div><div><span>AUC · YOUR LABELS</span><strong id="ink-auc" title="Area under the ROC curve on your labelled pixels: 0.5 is chance, 1 means every ink pixel scores above every background pixel.">—</strong></div></div>
         <canvas id="ink-loss-chart" class="ink-loss-chart" width="864" height="100" role="img" aria-label="Training loss over successive updates; lower loss means better agreement with your labels"></canvas>
 
         <p class="ink-caption">Four local CT features feed eight hidden units and one output. Only your painted pixels update the weights. Lower training loss means agreement with those labels; it does not prove that the labels or a new prediction are correct.</p>
@@ -164,7 +164,14 @@ export function initInkLab() {
     if(tabs){const view=activePhase===0?0:activePhase===2?2:1;$('.ink-train-grid').dataset.selected=view;[...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===view)));}
   }
   function chart(){const c=clear($('#ink-loss-chart'));c.strokeStyle='#d3f87a';c.lineWidth=2;c.beginPath();const max=Math.max(.8,...losses);losses.forEach((v,i)=>{const x=12+i/12*840,y=90-v/max*78;if(i)c.lineTo(x,y);else c.moveTo(x,y);});c.stroke();}
-  function metrics(){const loss=model.loss(train.features,labels);$('#ink-epoch').textContent=`${epoch} / 120`;$('#ink-loss').textContent=loss.toFixed(3);$('#ink-probability').textContent=`${Math.round(model.forward(train.features,sample).probability*100)}%`;$('#ink-label').textContent=mask[sample]===1?'Ink':'Background';trainUI();}
+  // ROC AUC on the labelled pixels (rank statistic): the chance that a random ink label
+  // scores above a random background label, ties counting half.
+  function auc(pred,{ink,background}){
+    const all=[...ink.map(i=>[pred[i],1]),...background.map(i=>[pred[i],0])].sort((a,b)=>a[0]-b[0]);
+    let rankSum=0;for(let k=0;k<all.length;){let j=k;while(j<all.length&&all[j][0]===all[k][0])j++;const r=(k+j+1)/2;for(let m=k;m<j;m++)if(all[m][1])rankSum+=r;k=j;}
+    return (rankSum-ink.length*(ink.length+1)/2)/(ink.length*background.length);
+  }
+  function metrics(){const loss=model.loss(train.features,labels);$('#ink-epoch').textContent=`${epoch} / 120`;$('#ink-loss').textContent=loss.toFixed(3);$('#ink-auc').textContent=auc(trainingPrediction,labels).toFixed(3);trainUI();}
   const descriptions=[
     '1 / SAMPLE — Select a painted location and extract its local measurements from the CT stack. Unknown pixels are skipped.',
     '2 / PREDICT — Values flow through weighted connections. The output is an ink probability for this location.',
