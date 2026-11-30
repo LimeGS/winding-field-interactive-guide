@@ -1,10 +1,10 @@
-import { startI18n, t } from './i18n.js?v=20261130-cmd09';
-import { initSdkWorkbench } from './sdk-workbench.js?v=20261130-cmd09';
-import { initCliLab } from './cli-lab.js?v=20261130-cmd09';
-import { initColdOpen } from './cold-open.js?v=20261130-cmd09';
-import { initPager } from './pager.js?v=20261130-cmd09';
-import { windingColor, windingGradient } from './winding-colors.js?v=20261130-cmd09';
-import * as heroScene from './hero-render.js?v=20261130-cmd09';
+import { startI18n, t } from './i18n.js?v=20261130-cmd10';
+import { initSdkWorkbench } from './sdk-workbench.js?v=20261130-cmd10';
+import { initCliLab } from './cli-lab.js?v=20261130-cmd10';
+import { initColdOpen } from './cold-open.js?v=20261130-cmd10';
+import { initPager } from './pager.js?v=20261130-cmd10';
+import { windingColor, windingGradient } from './winding-colors.js?v=20261130-cmd10';
+import * as heroScene from './hero-render.js?v=20261130-cmd10';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -109,7 +109,7 @@ const heroCanvas = $('#hero-canvas');
 function heroRenderer(canvas){
   if('transferControlToOffscreen' in canvas&&typeof Worker!=='undefined'){
     try{
-      const worker=new Worker(new URL('./hero-worker.js?v=20261130-cmd09',import.meta.url),{type:'module'});
+      const worker=new Worker(new URL('./hero-worker.js?v=20261130-cmd10',import.meta.url),{type:'module'});
       const offscreen=canvas.transferControlToOffscreen();
       worker.postMessage({type:'init',canvas:offscreen},[offscreen]);
       let size=null;
@@ -182,15 +182,15 @@ function pipelineSVG(mode){
 }
 $$('[data-pipe-graphic]').forEach(el=>{el.innerHTML=pipelineSVG(el.dataset.pipeGraphic);});
 
-whenNear(document.getElementById('clues-lab'),()=>import('./clues-lab.js?v=20261130-cmd09').then(m=>m.initCluesLab()));
+whenNear(document.getElementById('clues-lab'),()=>import('./clues-lab.js?v=20261130-cmd10').then(m=>m.initCluesLab()));
 initColdOpen();
-whenNear(document.getElementById('field-lab'),()=>Promise.all([import('./field-lab.js?v=20261130-cmd09'),import('./compact-labs.js?v=20261130-cmd09')]).then(([field,compact])=>{field.initFieldLab();compact.compactField();}));
+whenNear(document.getElementById('field-lab'),()=>Promise.all([import('./field-lab.js?v=20261130-cmd10'),import('./compact-labs.js?v=20261130-cmd10')]).then(([field,compact])=>{field.initFieldLab();compact.compactField();}));
 initCliLab();
 // The "five knobs" notebook link sits in the command builder's form column.
 {const knobs=document.querySelector('#p-code-2 .page-body > details.deep-dive'),configs=document.querySelector('#cli-lab .cli-configs');if(knobs&&configs)configs.after(knobs);}
 initSdkWorkbench();
-whenNear(document.getElementById('ink-lab'),()=>Promise.all([import('./ink-lab.js?v=20261130-cmd09'),import('./compact-labs.js?v=20261130-cmd09')]).then(([ink,compact])=>{ink.initInkLab();compact.compactInk();}));
-whenNear(document.getElementById('ink-primer'),()=>import('./ink-primer.js?v=20261130-cmd09').then(m=>m.initInkPrimer()));
+whenNear(document.getElementById('ink-lab'),()=>Promise.all([import('./ink-lab.js?v=20261130-cmd10'),import('./compact-labs.js?v=20261130-cmd10')]).then(([ink,compact])=>{ink.initInkLab();compact.compactInk();}));
+whenNear(document.getElementById('ink-primer'),()=>import('./ink-primer.js?v=20261130-cmd10').then(m=>m.initInkPrimer()));
 
 // Real numerical computation on a tiny synthetic graph. The full Python core is not loaded.
 const NX=12,NY=6,N=NX*NY;
@@ -202,10 +202,8 @@ function formatSolverValue(value,digits=2){
   const label=value.toFixed(digits);
   return /^-0\.0*$/.test(label)?label.slice(1):label;
 }
-$('#solver-values-table').insertAdjacentHTML('beforeend',`<thead><tr><th scope="col">Row / sample</th>${Array.from({length:NX},(_,col)=>`<th scope="col">${col+1}</th>`).join('')}</tr></thead><tbody>${Array.from({length:NY},(_,row)=>`<tr><th scope="row">${row+1}</th>${Array.from({length:NX},(_,col)=>`<td data-solver-node="${row*NX+col}">0.00</td>`).join('')}</tr>`).join('')}</tbody>`);
-const solverValueCells=$$('[data-solver-node]');
 // Keep horizontal navigation explicit for keyboard users, including framed previews.
-$$('.solver-chart-scroll, .solver-values-scroll').forEach(scroller=>{
+$$('.solver-chart-scroll').forEach(scroller=>{
   scroller.addEventListener('keydown',event=>{
     if(event.target!==scroller||event.altKey||event.ctrlKey||event.metaKey||scroller.scrollWidth<=scroller.clientWidth)return;
     const step=(parseFloat(getComputedStyle(document.documentElement).fontSize)||16)*4;
@@ -253,10 +251,6 @@ function renderSolverStats(){
   wrong.textContent=count===null?'—':`${count} / ${N}`;
   wrong.style.color=count===null?'':count?bad:good;
   $('#solver-drift').textContent=drift.toFixed(3);
-  solverValueCells.forEach((cell,i)=>{
-    cell.textContent=formatSolverValue(solverState.phi[i]);
-    cell.classList.toggle('is-conflict',solverState.bad&&(i===1*NX+5||i===4*NX+7));
-  });
 }
 function finishSolve(){
   solverState.done=true;solverState.converged=true;solverRunning=false;
@@ -300,7 +294,7 @@ const fieldColor=windingColor;
 function drawSolver(ctx,w,h,rem0=16){
   if(w<2||h<2)return;
   // On a narrow screen all 12 columns stay in view: smaller labels with one decimal
-  // (the table below keeps two).
+  // (wider screens show two).
   const compact=w<rem0*40,rem=compact?Math.min(rem0,w/30.5):rem0,digits=compact?1:2;
   ctx.clearRect(0,0,w,h);grid(ctx,w,h,rem*1.75);if(!solverState)return;
   const fontSize=rem,labelHeight=rem*1.5,nodeRadius=rem*.29;
@@ -334,7 +328,7 @@ function runSolver(){
   if(solverRunning){solverRunning=false;solverGeneration++;$('#solver-run').innerHTML='Continue <span>▶</span>';$('#solver-status').textContent='Paused. The current field and numerical state are preserved.';return;}
   if(solverState.done)resetSolver();
   solverRunning=true;const generation=++solverGeneration;$('#solver-run').innerHTML='Pause <span>Ⅱ</span>';$('#solver-status').textContent='Solving the actual toy system in this browser…';
-  function tick(){if(generation!==solverGeneration||!solverRunning)return;const steps=reducedMotion?8:1;for(let i=0;i<steps&&!solverState.done;i++)pcgStep();renderSolverStats();solverCanvas.draw();if(solverRunning)setTimeout(tick,reducedMotion?0:65);}
+  function tick(){if(generation!==solverGeneration||!solverRunning)return;pcgStep();renderSolverStats();solverCanvas.draw();if(solverRunning)setTimeout(tick,Math.max(90,320-solverState.iteration*14));}
   tick();
 }
 $('#solver-run').addEventListener('click',runSolver);
@@ -431,7 +425,6 @@ $('#unwrap-mask').addEventListener('change',e=>{unwrapMask=e.target.checked;upda
 $('#unwrap-play').addEventListener('click',()=>{
   const target=unwrapFraction>.95?0:1,start=unwrapFraction,started=performance.now(),generation=++unwrapAnimation;
   $('#unwrap-play').innerHTML=target===1?'Roll it back <span>↺</span>':'Unwrap it <span>→</span>';
-  if(reducedMotion){unwrapFraction=target;updateUnwrap();return;}
   function frame(now){if(generation!==unwrapAnimation)return;const t=clamp((now-started)/1400,0,1),e=t*t*(3-2*t);unwrapFraction=lerp(start,target,e);updateUnwrap();if(t<1)requestAnimationFrame(frame);}
   requestAnimationFrame(frame);
 });
