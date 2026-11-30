@@ -1021,7 +1021,7 @@
 #ink-lab .ink-train-grid .ink-lab-panel:not(:last-child)::after {content:'→';position:absolute;right:-20px;top:47%;font-size:22px;color:var(--lime)}
 #ink-lab .ink-train-grid[data-phase="0"]>.ink-lab-panel:nth-child(1),#ink-lab .ink-train-grid[data-phase="1"]>.ink-lab-panel:nth-child(2),#ink-lab .ink-train-grid[data-phase="2"]>.ink-lab-panel:nth-child(3),#ink-lab .ink-train-grid[data-phase="3"]>.ink-lab-panel:nth-child(2) {opacity:1}
 #ink-lab [data-panel="1"]>.ink-console {grid-column:1/-1;grid-row:5;display:grid;grid-template-columns:minmax(240px,.85fr) minmax(0,1.5fr) 130px;gap:12px;align-items:center;border-left:0;border-top:1px solid var(--line);padding:8px 0 0}
-#ink-lab [data-panel="1"] .ink-training-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:0}
+#ink-lab [data-panel="1"] .ink-training-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:0}
 #ink-lab [data-panel="1"] .ink-training-metrics>div {display:block;padding:5px 8px}
 #ink-lab [data-panel="1"] .ink-training-metrics strong {font-size:17px;line-height:1.4}
 #ink-lab [data-panel="1"] .ink-training-progress {display:none}
@@ -1035,7 +1035,7 @@
  #ink-lab .ink-train-grid .ink-lab-panel {opacity:1}
  #ink-lab .ink-train-grid .ink-lab-panel::after {display:none}
  #ink-lab [data-panel="1"]>.ink-console {display:flex;flex-direction:column;align-items:stretch;gap:5px;padding-top:4px}
- #ink-lab [data-panel="1"] .ink-training-metrics {grid-template-columns:repeat(4,minmax(0,1fr))}
+ #ink-lab [data-panel="1"] .ink-training-metrics {grid-template-columns:repeat(3,minmax(0,1fr))}
  #ink-lab [data-panel="1"] .ink-training-metrics>div {padding:3px}
  #ink-lab [data-panel="1"] .ink-training-metrics span {font-size:8px;line-height:1.2}
  #ink-lab [data-panel="1"] .ink-training-metrics strong {font-size:13px}
@@ -2072,3 +2072,43 @@ html{overflow-anchor:none}
 #field #field-lab .field-console .field-metric-grid{margin-top:6px}
 /* Experiment 04: the current stage is shown by its underline; no extra focus box around it. */
 #ink-lab .ink-lab-steps button[aria-current=step]:focus,#ink-lab .ink-lab-steps button[aria-current=step]:focus-visible{outline:none;box-shadow:none}
+
+/* Experiment 04: one bar under the stage tabs says what is happening, shows progress, and
+   holds the next action on the right, pulsing once it is ready. */
+#ink-lab .ink-run.ink-bar,#p-ink-4 #ink-lab .ink-run.ink-bar{display:flex;flex:none;align-items:center;gap:.75rem 1.25rem;width:auto;max-width:none;min-width:0;margin:.25rem 14px .75rem;padding:.5rem .625rem .5rem 1rem;font:inherit;flex-wrap:nowrap}
+#ink-lab .ink-bar #ink-status{flex:1 1 auto;min-width:0;max-height:none;overflow:visible;margin:0!important;padding:0;border:0;background:none;font-size:1rem;line-height:1.45;color:var(--ink)}
+#ink-lab .ink-bar-progress{display:flex;align-items:center;gap:.75rem;flex:0 1 20rem;min-width:9rem;font:.9375rem var(--mono);color:var(--muted)}
+#ink-lab .ink-bar-progress .ink-run-bar,#p-ink-4 #ink-lab .ink-bar-progress .ink-run-bar{flex:1 1 auto;min-width:3rem;height:.75rem;border-radius:2px}
+#ink-lab .ink-bar[data-stage="0"] .ink-bar-progress{display:none}
+#ink-lab .ink-bar-cta{flex:none;display:flex}
+#ink-lab .ink-bar-cta:not(:has(.button:not([hidden]))){display:none}
+#ink-lab .ink-bar-cta .button,#p-ink-4 #ink-lab .ink-bar-cta .button{font-size:1.125rem;font-weight:600;min-height:3rem;padding:.625rem 1.5rem;white-space:nowrap}
+@keyframes ink-cta-ready{0%,100%{box-shadow:0 0 0 0 #d3f87a00;filter:brightness(1)}50%{box-shadow:0 0 0 8px #d3f87a59;filter:brightness(1.18)}}
+#ink-lab .ink-bar-cta .ink-cta{animation:ink-cta-ready 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#ink-lab .ink-bar-cta .ink-cta{animation:none;box-shadow:0 0 0 4px #d3f87a59}}
+/* The bar replaces each stage's heading badge and the step-by-step description line. */
+#ink-lab .ink-run-head,#ink-lab #ink-phase{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
+@media (max-width:50rem){
+  #ink-lab .ink-run.ink-bar,#p-ink-4 #ink-lab .ink-run.ink-bar{flex-wrap:wrap}
+  #ink-lab .ink-bar #ink-status{flex:1 1 calc(100% - 2rem);font-size:.875rem}
+  #ink-lab .ink-bar-progress{flex:1 1 12rem}
+}
+/* Experiment 04, step 01: the reference and the CT slice occupy one box; switching swaps only the image. */
+#ink-lab .ink-mask-visual{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+#ink-lab .ink-mask-visual>.ink-view-switch{grid-row:1;display:flex;align-items:center;flex-wrap:wrap;gap:4px 1rem}
+#ink-lab .ink-mask-visual>.ink-lab-panel{grid-row:2;grid-column:1;min-height:0}
+#ink-lab .ink-mask-visual #ink-paint,#ink-lab .ink-mask-visual #ink-volume{flex:none;align-self:flex-start;object-fit:fill}
+#ink-lab .ink-mask-visual>.ink-lab-panel>.ink-label-control,#ink-lab .ink-mask-visual>.ink-lab-panel>.ink-caption{display:none}
+#ink-lab .ink-view-slice{display:flex;align-items:center;gap:.625rem;margin:0 0 0 auto}
+#ink-lab .ink-view-off{visibility:hidden}
+@media (max-width:50rem){#ink-lab .ink-view-slice{margin-left:0}}
+/* Phone tabs: keep the short labels (the larger desktop tab text is desktop-only). */
+@media (max-width:800px){#p-ink-4 #ink-lab .ink-lab-steps button{font-size:0;padding:6px 2px;min-height:30px;gap:3px}#p-ink-4 #ink-lab .ink-lab-steps button span{font-size:10px}}
+/* Experiment 04: the next action lives in the bottom Next button only (pager-action);
+   the bar above keeps the status text and progress. */
+#ink-lab .ink-bar-cta{display:none!important}
+.pager-next.pager-action .pager-btn-label{font-size:1.0625rem}
+.pager-next.pager-action{animation:ink-cta-ready 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.pager-next.pager-action{animation:none;box-shadow:0 0 0 4px #d3f87a59}}
+/* Phone: a long action label in Next wraps instead of crushing the page counter. */
+@media (max-width:50rem){.pager-next.pager-action .pager-btn-label{font-size:.9375rem;white-space:normal;line-height:1.2}.pager-next.pager-action{max-width:62%}}
