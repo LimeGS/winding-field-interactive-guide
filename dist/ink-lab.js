@@ -1,4 +1,4 @@
-import {INK_WIDTH as W,INK_HEIGHT as H,makeFragment,paintMask,collectLabels,exampleMask,InkNetwork,random} from './ink-model.js?v=20261130-cmd04';
+import {INK_WIDTH as W,INK_HEIGHT as H,makeFragment,paintMask,collectLabels,exampleMask,InkNetwork,random} from './ink-model.js?v=20261130-cmd05';
 // Canvas text in CSS pixels, kept between 13 and 16 px whatever the canvas size.
 // object-fit: contain scales by the smaller of the two ratios.
 const minFont=(c,px)=>{const r=c.canvas.getBoundingClientRect(),m=c.getTransform();if(!r.width||!r.height)return px;const k=Math.hypot(m.a,m.b)*Math.min(r.width/c.canvas.width,r.height/c.canvas.height);return k>0?Math.max(13,Math.min(16,px*k))/k:px;};
@@ -16,7 +16,7 @@ export function initInkLab() {
         <div class="ink-lab-grid">
           <div class="ink-lab-panel"><h4>FRAGMENT A / YOUR TRAINING LABELS</h4><canvas id="ink-paint" class="ink-canvas ink-paint" width="1296" height="864" tabindex="0" role="img" aria-label="Synthetic papyrus reference. Paint ink and background labels with a pointer, or move the cursor with arrow keys and press Space to paint." aria-describedby="ink-paint-help"></canvas>
           <div class="ink-tools" role="group" aria-label="Training mask brush"><button class="ink-tool" data-tool="1" aria-pressed="true">Ink</button><button class="ink-tool" data-tool="0" aria-pressed="false">Background</button><button class="ink-tool" data-tool="-1" aria-pressed="false">Erase</button></div>
-          <label class="ink-label-control">Brush size <input id="ink-brush" type="range" min="2" max="12" value="4"><output id="ink-brush-value">4</output></label>
+          <label class="ink-label-control">Brush size <input id="ink-brush" type="range" min="2" max="12" value="2"><output id="ink-brush-value">2</output></label>
           <div class="ink-mask-counts"><span id="ink-positive">0 ink pixels</span><span id="ink-negative">0 background pixels</span><span>Unpainted = ignored</span></div>
           <p id="ink-paint-help" class="ink-caption">Mouse or touch to paint. Keyboard: arrow keys move the ring; Space paints. Label at least 20 pixels of each class.</p>
           <div class="ink-tools"><button class="ink-secondary" id="ink-example">Add example labels</button><button class="ink-secondary" id="ink-clear">Clear mask</button></div></div>
@@ -51,7 +51,7 @@ export function initInkLab() {
   $('.ink-bar-cta').append($('#ink-start'),$('#ink-test'));
   const train=makeFragment(17),test=makeFragment(83),mask=new Int8Array(W*H).fill(-1),rng=random(12);
   const highTrain=makeFragment(17,3),highTest=makeFragment(83,3);
-  const initialModel=new InkNetwork();let model=new InkNetwork(),labels=collectLabels(mask),stage=0,tool=1,brush=4,depth=1,cursor={x:31,y:32},showCursor=false,drawing=false,lastPoint;
+  const initialModel=new InkNetwork();let model=new InkNetwork(),labels=collectLabels(mask),stage=0,tool=1,brush=2,depth=1,cursor={x:31,y:32},showCursor=false,drawing=false,lastPoint;
   let epoch=0,phase=0,activePhase=0,losses=[],sample=0,running=false,trained=false,scanRows=0,scanRunning=false,scanComplete=false,lastTick=0,scanTick=0,timer=0;
   let trainingPrediction=initialModel.predict(train),prediction=null,initialPrediction=null,resultView='learned',phaseStart=0;
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');

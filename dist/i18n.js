@@ -25,7 +25,7 @@ const collecting = lang === 'collect';
 const seen = collecting ? (window.__i18nKeys = new Set()) : null;
 let dictionary = {};
 if (lang !== 'en' && !collecting) {
-  try { dictionary = (await import(`./i18n/${lang}.js?v=20261130-cmd04`)).default; }
+  try { dictionary = (await import(`./i18n/${lang}.js?v=20261130-cmd05`)).default; }
   catch (error) { console.warn('Translation file could not be loaded; showing English.', error); }
 }
 const active = lang !== 'en' && !collecting;
