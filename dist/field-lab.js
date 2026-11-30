@@ -1,4 +1,4 @@
-import { windingColor } from './winding-colors.js?v=20261130-v201';
+import { windingColor } from './winding-colors.js?v=20261130-field01';
 
 /**
  * Synthetic local-coordinate lesson. This is an analytic teaching model, not
@@ -27,8 +27,10 @@ export function initFieldLab() {
       #field-lab .field-legend{display:flex;align-items:center;gap:.75rem 1rem;flex-wrap:wrap;font-size:.875rem;line-height:1.6;color:#a7b5ab;margin-top:.875rem;margin-bottom:1.5rem}
       #field-lab .field-legend span{display:inline-flex;align-items:center;gap:.5rem}
       #field-lab .field-dot{width:.5rem;height:.5rem;flex-shrink:0;border-radius:50%;display:inline-block;background:#d4efb4}
-      #field-lab .field-reference{background:#f1ece1}
-      #field-lab .field-neighbor{background:#93caca}
+      #field-lab .field-surface{background:#f6edb0}
+      #field-lab .field-wrong{background:#ff8a5c}
+      #field-lab .field-target{background:transparent;border:1px dashed #cfe0c8}
+      #field-lab .field-range-single{grid-template-columns:1fr}
       #field-lab .field-legend .field-legend-hint{margin-left:auto;color:#a0b0a4}
       #field-lab .field-range-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.75rem;margin-bottom:1.5rem}
       #field-lab .field-range-grid .range-control{min-width:0;margin:0}
@@ -52,63 +54,62 @@ export function initFieldLab() {
     </style>
     <div class="field-toolbar">
       <div class="segment-control field-mode-group" role="group" aria-label="Candidate winding field">
-        <button class="button button-small" type="button" data-field-mode="coherent" aria-pressed="true">Coherent</button>
+        <button class="button button-small" type="button" data-field-mode="coherent" aria-pressed="true">Good field</button>
         <button class="button button-small" type="button" data-field-mode="drift" aria-pressed="false">Drift</button>
         <button class="button button-small" type="button" data-field-mode="collapsed" aria-pressed="false">Collapsed</button>
       </div>
     </div>
     <div class="field-canvas-wrap">
-      <div class="field-chart-heading mono"><span>Synthetic local chart</span><span data-field-chart-mode>Coherent</span></div>
-      <canvas aria-label="Synthetic wavy layers. Probe A is a fixed reference. Probe B moves along the selected layer. Probe C sits on the adjacent layer. Use the two sliders below to explore." role="img"></canvas>
-      <div class="field-chart-axes mono"><span>x → along the layer</span><span>known synthetic layers ↓</span></div>
+      <div class="field-chart-heading mono"><span>Scroll seen edge-on</span><span data-field-chart-mode>Good field</span></div>
+      <canvas aria-label="Synthetic papyrus layers seen edge-on, coloured by the field W. A bright line shows the surface extracted at the chosen W; parts that sit on the wrong layer are drawn in orange." role="img"></canvas>
+      <div class="field-chart-axes mono"><span>Grey lines: the real layers</span><span>Colour: the value of W</span></div>
     </div>
     <div class="field-legend">
-      <span><i class="field-dot field-reference" aria-hidden="true"></i>A · reference</span>
-      <span><i class="field-dot" aria-hidden="true"></i>B · your probe</span>
-      <span><i class="field-dot field-neighbor" aria-hidden="true"></i>C · next layer</span>
-      <span class="field-legend-hint">Tap the chart, or use the controls ↓</span>
+      <span><i class="field-dot field-surface" aria-hidden="true"></i>extracted surface</span>
+      <span><i class="field-dot field-wrong" aria-hidden="true"></i>on the wrong layer</span>
+      <span><i class="field-dot field-target" aria-hidden="true"></i>the layer you asked for</span>
+      <span class="field-legend-hint">Point at the chart to read W</span>
     </div>
-    <div class="lab-controls field-range-grid">
+    <div class="lab-controls field-range-grid field-range-single">
       <div class="range-control">
-        <label for="field-probe-x">Move along the layer <output id="field-probe-x-value" for="field-probe-x">70%</output></label>
-        <input id="field-probe-x" type="range" min="25" max="92" step="1" value="70">
-      </div>
-      <div class="range-control">
-        <label for="field-probe-layer">Move across layers <output id="field-probe-layer-value" for="field-probe-layer">Layer 3</output></label>
-        <input id="field-probe-layer" type="range" min="1" max="5" step="1" value="3">
+        <label for="field-target">Extract the surface at <output id="field-target-value" for="field-target">W = 3</output></label>
+        <input id="field-target" type="range" min="1" max="5" step="1" value="3">
       </div>
     </div>
     <div class="lab-stats field-metric-grid">
-      <div class="lab-stat"><span class="stat-label">W AT YOUR PROBE</span><span class="stat-value mono" data-metric="w">3.00</span><small>Candidate value at B</small></div>
-      <div class="lab-stat"><span class="stat-label">ALONG-LAYER DRIFT</span><span class="stat-value mono" data-metric="drift">0.00</span><small>|W(B) − W(A)| · ideal 0</small></div>
-      <div class="lab-stat"><span class="stat-label">LAYER SEPARATION</span><span class="stat-value mono" data-metric="separation">1.00</span><small>W(C) − W(B) · ideal +1</small></div>
+      <div class="lab-stat"><span class="stat-label">ON THE RIGHT LAYER</span><span class="stat-value mono" data-metric="right">100%</span><small data-metric-note="right">The surface is one papyrus layer.</small></div>
+      <div class="lab-stat"><span class="stat-label">CHANGE ALONG ONE LAYER</span><span class="stat-value mono" data-metric="drift">0.00</span><small>Ideal 0: one layer keeps one value</small></div>
+      <div class="lab-stat"><span class="stat-label">STEP TO THE NEXT LAYER</span><span class="stat-value mono" data-metric="separation">1.00</span><small>Ideal 1: each layer counts one more</small></div>
     </div>
     <p class="experiment-note field-feedback" aria-live="polite"></p>
     <details class="deep-dive field-deep-dive">
       <summary>Under the hood: how this toy works</summary>
-      <p>Here, the toy geometry is y = f(x) + layer, and the coherent field is W = y − f(x). Increasing the layer index raises W; moving the other way lowers it. The controls select known synthetic layers, while the analytic field is continuous between them. Drift adds a smooth x-dependent error. Collapse replaces every value with zero. A full scroll can require cuts and linked local coordinate charts; these local contours do not establish which physical turn a layer belongs to. The production objective is in the solver chapter’s math notebook.</p>
+      <p>Here, the toy geometry is y = f(x) + layer, and the coherent field is W = y − f(x). Increasing the layer index raises W; moving the other way lowers it. The controls select known synthetic layers, while the analytic field is continuous between them. The bright line is the level set W = chosen value, which is what mesh extraction returns. Drift adds a smooth error that depends only on x, so every layer still steps by one but each layer’s value wanders. Collapse replaces every value with zero. A full scroll can require cuts and linked local coordinate charts; these local contours do not establish which physical turn a layer belongs to. The production objective is in the solver chapter’s math notebook.</p>
       <p><a href="${source}/src/field_solver.py" target="_blank" rel="noopener noreferrer">Inspect the real solver →</a> · <a href="${source}/benchmarks/winding/README.md" target="_blank" rel="noopener noreferrer">Read the evaluation contract →</a></p>
     </details>`;
 
   const canvas = root.querySelector('canvas');
   const ctx = canvas.getContext('2d');
-  const xControl = root.querySelector('#field-probe-x');
-  const layerControl = root.querySelector('#field-probe-layer');
+  const targetControl = root.querySelector('#field-target');
   const feedback = root.querySelector('.field-feedback');
-  const state = { mode: 'coherent', x: 0.70, layer: 3, width: 720, height: 380, rem: 16 };
+  const state = { mode: 'coherent', target: 3, hover: null, width: 720, height: 380, rem: 16 };
   const monoFont = size => `${size}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-  const anchorX = 0.14;
+  const LAYERS = 7;
   const wave = x => 0.34 * Math.sin(x * Math.PI * 2 - 0.5) + 0.12 * Math.sin(x * Math.PI * 4 + 0.6);
-  const error = x => 0.70 * Math.sin(x * Math.PI * 2.5 + 0.4);
-  const value = (x, layer) => state.mode === 'collapsed' ? 0 : layer + (state.mode === 'drift' ? error(x) : 0);
+  // Drift: an error that grows along x, so the chosen level slides off its layer.
+  const error = x => 1.35 * Math.sin(x * Math.PI * 1.7);
+  // u is the true layer coordinate (layer k sits at u = k); W is the candidate field.
+  const field = (x, u) => state.mode === 'collapsed' ? 0 : u + (state.mode === 'drift' ? error(x) : 0);
+  const surfaceU = x => state.mode === 'collapsed' ? null : state.target - (state.mode === 'drift' ? error(x) : 0);
   const progress = () => window.dispatchEvent(new CustomEvent('lab-progress', { detail: 'field' }));
   const color = windingColor;
   const geometry = () => {
     const compact = state.width < 36 * state.rem;
     const left = Math.min((compact ? 1.25 : 2.25) * state.rem, state.width * .15);
     const right = state.width - Math.min((compact ? 2 : 3) * state.rem, state.width * .2);
-    const top = Math.min(2 * state.rem,state.height*.12), bottom = state.height - Math.min(2.5 * state.rem,state.height*.15);
-    return { left, right, top, bottom, px: x => left + x * (right - left), py: (x, layer) => top + (layer + 0.60 + wave(x)) * (bottom - top) / 7.2 };
+    const top = Math.min(2 * state.rem, state.height * .12), bottom = state.height - Math.min(2.5 * state.rem, state.height * .15);
+    const unit = (bottom - top) / 7.2;
+    return { left, right, top, bottom, unit, px: x => left + x * (right - left), py: (x, u) => top + (u + 0.60 + wave(x)) * unit };
   };
   function roundedRect(x, y, w, h, r) {
     ctx.beginPath();
@@ -132,86 +133,117 @@ export function initFieldLab() {
     ctx.fillStyle = fill; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(text, lx + .5 * rem, ly + height / 2);
     ctx.textBaseline = 'alphabetic';
+    return { x: lx, y: ly, w: width, h: height };
   }
-  function probe(x, y, text, fill, placement = 'above') {
-    ctx.beginPath(); ctx.arc(x, y, .625 * state.rem, 0, Math.PI * 2);
-    ctx.fillStyle = '#101713'; ctx.fill();
-    ctx.strokeStyle = fill; ctx.lineWidth = .0875 * state.rem; ctx.stroke();
-    ctx.beginPath(); ctx.arc(x, y, .25 * state.rem, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
-    label(text, x, y, fill, placement);
+  const overlaps = (a, b) => a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  // Where a label would go, without drawing it.
+  function labelBox(text, x, y, placement) {
+    const rem = state.rem;
+    ctx.font = monoFont(.875 * rem);
+    const width = ctx.measureText(text).width + rem, height = 1.75 * rem;
+    return { x: Math.max(.25 * rem, Math.min(state.width - width - .25 * rem, x - width / 2)), y: placement === 'below' ? y + rem : y - rem - height, w: width, h: height };
+  }
+  const STEPS = 160;
+  function measure() {
+    let right = 0, total = 0, lo = Infinity, hi = -Infinity;
+    for (let i = 0; i <= STEPS; i++) {
+      const x = i / STEPS, u = surfaceU(x), w = field(x, state.target);
+      lo = Math.min(lo, w); hi = Math.max(hi, w);
+      if (u === null) continue;
+      total++; if (Math.abs(u - state.target) < .5) right++;
+    }
+    return { right: total ? right / total : null, drift: hi - lo, separation: field(.5, state.target + 1) - field(.5, state.target) };
   }
   function render() {
     if (!ctx) return;
     const { width: w, height: h, rem } = state;
     const scale = rem / 16;
-    const { left, right, top, bottom, px, py } = geometry();
+    const { left, right, top, bottom, unit, px, py } = geometry();
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = '#101713'; ctx.fillRect(0, 0, w, h);
-    const halo = ctx.createRadialGradient(w * .55, h * .48, 8, w * .55, h * .48, w * .60);
-    halo.addColorStop(0, '#1c2a1f'); halo.addColorStop(1, '#101713');
-    ctx.fillStyle = halo; ctx.fillRect(0, 0, w, h);
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(170,195,167,.075)';
-    for (let i = 0; i <= 8; i++) {
-      const gx = left + i * (right - left) / 8;
-      ctx.beginPath(); ctx.moveTo(gx, top - .5 * rem); ctx.lineTo(gx, bottom + .375 * rem); ctx.stroke();
-    }
-    for (let j = 0; j <= 7; j++) {
-      const gy = top + j * (bottom - top) / 7.2;
-      ctx.beginPath(); ctx.moveTo(left, gy); ctx.lineTo(right, gy); ctx.stroke();
-    }
-    // Background ribbons expose the candidate values while retaining known geometry.
-    for (let layer = 0; layer < 7; layer++) {
-      for (let i = 0; i < 88; i++) {
-        const a = i / 88, b = (i + 1) / 88;
-        ctx.beginPath(); ctx.moveTo(px(a), py(a, layer) - 5 * scale);
-        ctx.lineTo(px(b), py(b, layer) - 5 * scale); ctx.lineTo(px(b), py(b, layer) + 5 * scale);
-        ctx.lineTo(px(a), py(a, layer) + 5 * scale); ctx.closePath();
-        ctx.fillStyle = color(value((a + b) / 2, layer), layer === state.layer ? .18 : .075); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(px(a), py(a, layer)); ctx.lineTo(px(b), py(b, layer));
-        ctx.strokeStyle = color(value((a + b) / 2, layer), layer === state.layer ? 1 : .7);
-        ctx.lineWidth = (layer === state.layer ? 2.5 : 1.3) * scale; ctx.stroke();
+    // The field as colour: one column strip per step, coloured by W at each height.
+    const cols = 96, rows = 60;
+    for (let i = 0; i < cols; i++) {
+      const x0 = i / cols, x1 = (i + 1) / cols, xm = (x0 + x1) / 2;
+      for (let j = 0; j < rows; j++) {
+        const u0 = -0.5 + j * LAYERS / rows, u1 = -0.5 + (j + 1) * LAYERS / rows;
+        const wv = field(xm, (u0 + u1) / 2);
+        ctx.fillStyle = color(Math.max(0, Math.min(6, wv)), state.mode === 'collapsed' ? .16 : .22);
+        ctx.fillRect(px(x0), py(xm, u0), px(x1) - px(x0) + .6, py(xm, u1) - py(xm, u0) + .6);
       }
-      ctx.font = monoFont(.875 * rem);
-      ctx.fillStyle = layer === state.layer ? '#cfdfbb' : '#9bad9e'; ctx.textAlign = 'left';
+    }
+    // The real layers.
+    for (let layer = 0; layer < LAYERS; layer++) {
+      const target = layer === state.target;
+      ctx.beginPath();
+      for (let i = 0; i <= 88; i++) { const x = i / 88; i ? ctx.lineTo(px(x), py(x, layer)) : ctx.moveTo(px(x), py(x, layer)); }
+      if (target) ctx.setLineDash([6 * scale, 5 * scale]);
+      ctx.strokeStyle = target ? 'rgba(220,234,214,.85)' : 'rgba(168,184,170,.55)';
+      ctx.lineWidth = (target ? 1.6 : 1.1) * scale; ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = monoFont(.8125 * rem); ctx.textAlign = 'left';
+      ctx.fillStyle = target ? '#dfeacb' : '#8fa393';
       ctx.fillText(String(layer), right + .5 * rem, py(1, layer) + .3 * rem);
     }
-    const ay = py(anchorX, state.layer), by = py(state.x, state.layer), cy = py(state.x, state.layer + 1);
-    // Dash joining B to C is a synthetic separation check, never a traced fibre.
-    ctx.beginPath(); ctx.setLineDash([3 * scale, 4 * scale]); ctx.moveTo(px(state.x), by + 11 * scale); ctx.lineTo(px(state.x), cy - 11 * scale);
-    ctx.strokeStyle = '#93caca'; ctx.lineWidth = 1.2 * scale; ctx.stroke(); ctx.setLineDash([]);
-    ctx.beginPath(); ctx.moveTo(px(state.x) - 3 * scale, cy - 16 * scale); ctx.lineTo(px(state.x), cy - 11 * scale); ctx.lineTo(px(state.x) + 3 * scale, cy - 16 * scale);
-    ctx.strokeStyle = '#93caca'; ctx.stroke();
-    // Put A below its point and B above, keeping labels apart at the left slider limit.
-    probe(px(anchorX), ay, 'A', '#eee9de', 'below');
-    probe(px(state.x), by, `B  ${value(state.x, state.layer).toFixed(2)}`, '#d4efb4');
-    // Keep the adjacent label beside C so it cannot overlap B on compact screens.
-    ctx.beginPath(); ctx.arc(px(state.x), cy, .3 * rem, 0, Math.PI * 2); ctx.fillStyle = '#93caca'; ctx.fill();
-    ctx.font = monoFont(.875 * rem); ctx.textAlign = state.x > .79 ? 'right' : 'left';
-    ctx.fillText('C', px(state.x) + (state.x > .79 ? -.875 : .875) * rem, cy + .3 * rem);
-  }
-  function update(showFeedback = false) {
-    const wa = value(anchorX, state.layer), wb = value(state.x, state.layer), wc = value(state.x, state.layer + 1);
-    const drift = Math.abs(wb - wa), separation = wc - wb;
-    root.querySelector('[data-metric="w"]').textContent = wb.toFixed(2);
-    root.querySelector('[data-metric="drift"]').textContent = drift.toFixed(2);
-    root.querySelector('[data-metric="separation"]').textContent = separation.toFixed(2);
-    root.querySelector('[data-metric="drift"]').style.color = drift > .1 ? '#e0bd93' : '#d4efb4';
-    root.querySelector('[data-metric="separation"]').style.color = Math.abs(separation - 1) > .1 ? '#e0bd93' : '#d4efb4';
-    root.querySelector('#field-probe-x-value').textContent = `${Math.round(state.x * 100)}%`;
-    root.querySelector('#field-probe-layer-value').textContent = `Layer ${state.layer}`;
-    root.querySelector('[data-field-chart-mode]').textContent = state.mode;
-    root.querySelector('[data-field-chart-mode]').style.color = state.mode === 'collapsed' ? '#e0bd93' : '#c9dfaf';
-    xControl.value = String(Math.round(state.x * 100)); layerControl.value = String(state.layer);
-    if (showFeedback) {
-      const copy = {
-        coherent: '',
-        drift: '<strong>The layer did not change. The estimate drifted.</strong> A and B lie on the same synthetic layer, but their values can disagree. This candidate preserves adjacent-layer separation. Try different positions: one pair can miss a defect.',
-        collapsed: '<strong>A perfect consistency score can hide a failed field.</strong> Every point now says W = 0. Along-layer drift is zero, but adjacent layers have also merged in coordinate space. This is why separation and coverage must be checked too.'
-      };
-      feedback.innerHTML = copy[state.mode];
-      feedback.hidden = !copy[state.mode];
+    // The extracted surface: where W equals the chosen value.
+    let worst = null;
+    if (state.mode !== 'collapsed') {
+      for (let i = 0; i < STEPS; i++) {
+        const a = i / STEPS, b = (i + 1) / STEPS, ua = surfaceU(a), ub = surfaceU(b);
+        const off = Math.abs((ua + ub) / 2 - state.target) >= .5;
+        ctx.beginPath(); ctx.moveTo(px(a), py(a, ua)); ctx.lineTo(px(b), py(b, ub));
+        ctx.strokeStyle = off ? '#ff8a5c' : '#f6edb0'; ctx.lineWidth = 4 * scale; ctx.lineCap = 'round'; ctx.stroke();
+        const d = Math.abs(ua - state.target);
+        if (off && (!worst || d > worst.d)) worst = { d, x: a, u: ua };
+      }
+      ctx.lineCap = 'butt';
+      const wBox = label(`W = ${state.target}`, px(.06), py(.06, surfaceU(.06)), '#f6edb0', surfaceU(.06) < 1.2 ? 'below' : 'above');
+      if (worst) {
+        const text = `on layer ${Math.round(worst.u)}`, x = px(worst.x), y = py(worst.x, worst.u);
+        let placement = worst.u > state.target ? 'below' : 'above';
+        if (overlaps(labelBox(text, x, y, placement), wBox)) placement = placement === 'below' ? 'above' : 'below';
+        if (!overlaps(labelBox(text, x, y, placement), wBox)) label(text, x, y, '#ff8a5c', placement);
+      }
+    } else {
+      ctx.font = monoFont(rem); ctx.textAlign = 'center'; ctx.fillStyle = '#ffb38f';
+      roundedRect(w / 2 - 11 * rem, top + (bottom - top) / 2 - 1.5 * rem, 22 * rem, 3 * rem, .375 * rem);
+      ctx.fillStyle = 'rgba(18,27,21,.92)'; ctx.fill(); ctx.strokeStyle = '#7a4a36'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = '#ffb38f'; ctx.textBaseline = 'middle';
+      ctx.fillText('No point has this W: nothing to extract', w / 2, top + (bottom - top) / 2);
+      ctx.textBaseline = 'alphabetic';
     }
+    if (state.hover) {
+      const { x, u } = state.hover;
+      const hx = px(x), hy = py(x, u);
+      ctx.beginPath(); ctx.arc(hx, hy, .4 * rem, 0, Math.PI * 2); ctx.strokeStyle = '#eee9de'; ctx.lineWidth = 1.5 * scale; ctx.stroke();
+      label(`W ${field(x, u).toFixed(2)}`, hx, hy, '#eee9de', u < 1 ? 'below' : 'above');
+    }
+  }
+  const NOTES = {
+    coherent: 'The surface is one papyrus layer.',
+    drift: 'The rest jumped to a neighbouring layer: a sheet switch.',
+    collapsed: 'No point has the value you asked for.'
+  };
+  const FEEDBACK = {
+    coherent: '<strong>W counts layers.</strong> Each layer keeps one value and the next layer has one more, so the surface you ask for is exactly one layer. That is what extraction and flattening need.',
+    drift: '<strong>The surface slides onto other layers.</strong> W changes along each layer, so the line where W has your value leaves its layer and continues on a neighbour: a sheet switch. Text read from it would jump between turns of the scroll. Every layer still counts one more than the one above, so checking that step alone would not catch it.',
+    collapsed: '<strong>Nothing to extract.</strong> Every point has the same W, so no surface stands for one layer. Along a layer W never changes, a perfect score, which is why one check is never enough: neighbouring layers must also differ by one.'
+  };
+  const MODE_NAMES = { coherent: 'Good field', drift: 'Drift', collapsed: 'Collapsed' };
+  function update(showFeedback = false) {
+    const m = measure();
+    root.querySelector('[data-metric="right"]').textContent = m.right === null ? '—' : `${Math.round(m.right * 100)}%`;
+    root.querySelector('[data-metric-note="right"]').textContent = NOTES[state.mode];
+    root.querySelector('[data-metric="drift"]').textContent = m.drift.toFixed(2);
+    root.querySelector('[data-metric="separation"]').textContent = m.separation.toFixed(2);
+    const bad = '#ffb38f', good = '#d4efb4';
+    root.querySelector('[data-metric="right"]').style.color = m.right !== null && m.right > .99 ? good : bad;
+    root.querySelector('[data-metric="drift"]').style.color = m.drift > .1 ? bad : good;
+    root.querySelector('[data-metric="separation"]').style.color = Math.abs(m.separation - 1) > .1 ? bad : good;
+    root.querySelector('#field-target-value').textContent = `W = ${state.target}`;
+    root.querySelector('[data-field-chart-mode]').textContent = MODE_NAMES[state.mode];
+    root.querySelector('[data-field-chart-mode]').style.color = state.mode === 'coherent' ? '#c9dfaf' : bad;
+    targetControl.value = String(state.target);
+    if (showFeedback) feedback.innerHTML = FEEDBACK[state.mode];
     render();
   }
   root.querySelectorAll('[data-field-mode]').forEach(button => {
@@ -222,18 +254,20 @@ export function initFieldLab() {
       update(true); progress();
     });
   });
-  xControl.addEventListener('input', () => { state.x = Number(xControl.value) / 100; update(); progress(); });
-  layerControl.addEventListener('input', () => { state.layer = Number(layerControl.value); update(); progress(); });
-  canvas.addEventListener('click', event => {
+  targetControl.addEventListener('input', () => { state.target = Number(targetControl.value); update(); progress(); });
+  function pointAt(event) {
     const rect = canvas.getBoundingClientRect();
     const localX = (event.clientX - rect.left) * state.width / rect.width;
     const localY = (event.clientY - rect.top) * state.height / rect.height;
-    const { left, right, top, bottom } = geometry();
-    if (localX < left || localX > right || localY < top - 10 || localY > bottom + 10) return;
-    state.x = Math.round(Math.min(.92, Math.max(.25, (localX - left) / (right - left))) * 100) / 100;
-    state.layer = Math.min(5, Math.max(1, Math.round((localY - top) * 7.2 / (bottom - top) - .60 - wave(state.x))));
-    update(); progress();
-  });
+    const { left, right, top, unit } = geometry();
+    if (localX < left || localX > right) return null;
+    const x = (localX - left) / (right - left);
+    const u = (localY - top) / unit - .60 - wave(x);
+    return u < -.5 || u > LAYERS - .5 ? null : { x, u };
+  }
+  canvas.addEventListener('pointermove', event => { state.hover = pointAt(event); render(); });
+  canvas.addEventListener('pointerleave', () => { state.hover = null; render(); });
+  canvas.addEventListener('click', event => { state.hover = pointAt(event); render(); progress(); });
   function resize() {
     const width = canvas.getBoundingClientRect().width;
     if (!Number.isFinite(width) || width <= 0) return;
