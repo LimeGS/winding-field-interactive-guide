@@ -1,5 +1,7 @@
-import {INK_WIDTH as W,INK_HEIGHT as H,makeFragment,paintMask,collectLabels,exampleMask,InkNetwork,random} from './ink-model.js?v=20261130-solver01';
-const minFont=(c,px)=>{const r=c.canvas.getBoundingClientRect().width,m=c.getTransform(),k=Math.hypot(m.a,m.b)*(r/c.canvas.width);return k>0&&px*k<12?Math.ceil(12/k):px;};
+import {INK_WIDTH as W,INK_HEIGHT as H,makeFragment,paintMask,collectLabels,exampleMask,InkNetwork,random} from './ink-model.js?v=20261130-ink01';
+// Canvas text in CSS pixels, kept between 13 and 16 px whatever the canvas size.
+// object-fit: contain scales by the smaller of the two ratios.
+const minFont=(c,px)=>{const r=c.canvas.getBoundingClientRect(),m=c.getTransform();if(!r.width||!r.height)return px;const k=Math.hypot(m.a,m.b)*Math.min(r.width/c.canvas.width,r.height/c.canvas.height);return k>0?Math.max(13,Math.min(16,px*k))/k:px;};
 
 export function initInkLab() {
   const root=document.getElementById('ink-lab');if(!root)return;
@@ -27,9 +29,9 @@ export function initInkLab() {
         <div class="ink-train-grid">
           <div class="ink-lab-panel"><h4>INPUT / FRAGMENT A · CT PATCH</h4><canvas id="ink-training-input" class="ink-canvas" width="864" height="864" role="img" aria-label="CT stack with the currently sampled training location and magnified local slices"></canvas></div>
           <div class="ink-lab-panel ink-network-panel"><h4>MODEL / FORWARD + FEEDBACK</h4><canvas id="ink-network" class="ink-network" width="864" height="864" role="img" aria-label="A neural network with four local measurements, eight hidden units and one ink probability"></canvas></div>
-          <div class="ink-lab-panel"><h4>COMPARE / TRAINING FRAGMENT A</h4><p class="ink-match-note">Orange box: same point · Coral: ink · Mint: background · Dark: unknown</p><canvas id="ink-training-output" class="ink-canvas" width="864" height="864" role="img" aria-label="Your known labels and the current prediction on fragment A, at the same scale, with the same sampled point highlighted"></canvas></div>
+          <div class="ink-lab-panel"><h4>COMPARE / TRAINING FRAGMENT A</h4><p class="ink-match-note">Orange box: the sampled point. Coral: ink. Mint: background.</p><canvas id="ink-training-output" class="ink-canvas" width="864" height="864" role="img" aria-label="Your known labels and the current prediction on fragment A, at the same scale, with the same sampled point highlighted"></canvas></div>
         </div>
-        <div class="ink-training-metrics"><div><span>TRAINING ROUNDS</span><strong id="ink-epoch">0 / 120</strong></div><div><span>LABEL LOSS</span><strong id="ink-loss">—</strong></div><div><span>SAMPLED LABEL</span><strong id="ink-label">—</strong></div><div><span>INK PROBABILITY · SELECTED POINT</span><strong id="ink-probability" title="Probability at one sampled point, not model accuracy">—</strong></div></div>
+        <div class="ink-training-metrics"><div><span>TRAINING ROUNDS</span><strong id="ink-epoch">0 / 120</strong></div><div><span>LABEL LOSS</span><strong id="ink-loss">—</strong></div><div><span>SAMPLED LABEL</span><strong id="ink-label">—</strong></div><div><span>INK PROBABILITY</span><strong id="ink-probability" title="Probability at one sampled point, not model accuracy">—</strong></div></div>
         <canvas id="ink-loss-chart" class="ink-loss-chart" width="864" height="100" role="img" aria-label="Training loss over successive updates; lower loss means better agreement with your labels"></canvas>
 
         <p class="ink-caption">Four local CT features feed eight hidden units and one output. Only your painted pixels update the weights. Lower training loss means agreement with those labels; it does not prove that the labels or a new prediction are correct.</p>
@@ -80,7 +82,7 @@ export function initInkLab() {
     for(let z=0;z<3;z++) {const old=depth;depth=z;c.globalAlpha=z===old?1:.65;c.drawImage(image(fragment,'ct'),22+(2-z)*15,10+(2-z)*17,350,234);depth=old;c.strokeStyle=z===depth?'#d3f87a':'#4b5947';c.strokeRect(22+(2-z)*15,10+(2-z)*17,350,234);}
     c.globalAlpha=1;
     if(point){const x=point%W,y=Math.floor(point/W);c.strokeStyle='#f3916c';c.lineWidth=2;c.strokeRect(22+(2-depth)*15+x/W*350-10,10+(2-depth)*17+y/H*234-10,20,20);
-      if(canvas.height/canvas.width>.8)for(let z=0;z<3;z++){const old=depth;depth=z;c.drawImage(image(fragment,'ct'),Math.max(0,x-5)*3,Math.max(0,y-5)*3,33,33,25+z*134,300,110,110);depth=old;c.fillStyle='#b5bfb3';c.font=minFont(c,14)+'px monospace';c.fillText(`SLICE ${z+1}`,25+z*134,285);}}
+      if(canvas.height/canvas.width>.8)for(let z=0;z<3;z++){const old=depth;depth=z;c.drawImage(image(fragment,'ct'),Math.max(0,x-5)*3,Math.max(0,y-5)*3,33,33,25+z*134,312,110,110);depth=old;c.fillStyle='#b5bfb3';c.font=minFont(c,14)+'px monospace';c.fillText(`SLICE ${z+1}`,25+z*134,302);}}
     c.restore();
   }
   function counts(){labels=collectLabels(mask);$('#ink-positive').textContent=`${labels.ink.length} ink pixels`;$('#ink-negative').textContent=`${labels.background.length} background pixels`;$('#ink-positive').classList.toggle('ok',labels.ink.length>=20);$('#ink-negative').classList.toggle('ok',labels.background.length>=20);$('#ink-start').disabled=labels.ink.length<20||labels.background.length<20;$$('[data-stage]')[1].disabled=$('#ink-start').disabled;}
@@ -131,19 +133,23 @@ export function initInkLab() {
     c.fillStyle='#111a12';c.strokeStyle=ph===2?(target?'#ff9179':'#8de4c2'):'#d3f87a';c.lineWidth=ph===2?3:2;c.beginPath();c.arc(out.x,out.y,22,0,Math.PI*2);c.fill();c.stroke();
     c.textAlign='center';c.fillStyle='#eeeae0';
     if(outputOn){c.fillStyle=`rgba(211,248,122,${.15+prob*.6})`;c.beginPath();c.arc(out.x,out.y,17,0,Math.PI*2);c.fill();c.fillStyle='#0b100d';c.font=`600 ${minFont(c,12)}px monospace`;c.fillText(`${Math.round(prob*100)}%`,out.x,out.y+4);}
-    c.fillStyle='#b5bfb3';c.font=minFont(c,11)+'px monospace';c.fillText('ink?',out.x,out.y+38);
+    const fs=minFont(c,12);c.fillStyle='#b5bfb3';c.font=fs+'px monospace';c.fillText('ink?',out.x,out.y+24+fs);
     if(ph===2||ph===3){
-      const x=Math.min(out.x,432-62),tag=target?'Label: ink':'Label: background';
-      c.font=minFont(c,11)+'px monospace';c.fillStyle=target?'#ff9179':'#8de4c2';c.fillText(tag,x,out.y-36);
-      c.fillStyle=ph===3?'#ff9179':'#eeeae0';c.fillText(`Error ${Math.abs(target-prob).toFixed(2)}`,x,out.y+56);
+      const tag=target?'Label: ink':'Label: background',error=`Error ${Math.abs(target-prob).toFixed(2)}`;
+      c.font=fs+'px monospace';
+      // Keep both lines between the hidden column (x 218 ± 12) and the canvas edge,
+      // centred on the output where there is room; long translations are compressed.
+      const room=428-238,fit=text=>{const half=Math.min(room,c.measureText(text).width)/2;return Math.max(238+half,Math.min(428-half,out.x));};
+      c.fillStyle=target?'#ff9179':'#8de4c2';c.fillText(tag,fit(tag),out.y-26-fs*.3,room);
+      c.fillStyle=ph===3?'#ff9179':'#eeeae0';c.fillText(error,fit(error),out.y+28+fs*2.2,room);
     }
     c.textAlign='left';c.restore();
   }
   function comparison(){
     const c=clear($('#ink-training-output'));c.save();c.scale(2,2);
-    c.fillStyle='#b5bfb3';c.font=minFont(c,15)+'px monospace';c.fillText('YOUR LABELS · KNOWN ANSWER',18,24);
+    c.fillStyle='#b5bfb3';c.font=minFont(c,15)+'px monospace';c.fillText('YOUR LABELS',18,24);
     c.drawImage(image(train,'labels',{labels:mask}),87,34,258,172);
-    c.fillStyle='#b5bfb3';c.fillText('CURRENT PREDICTION · FRAGMENT A',18,230);
+    c.fillStyle='#b5bfb3';c.fillText('CURRENT PREDICTION',18,230);
     c.drawImage(image(train,'prediction',{prediction:trainingPrediction}),87,240,258,172);
     c.strokeStyle='#f3916c';c.lineWidth=2;
     const x=87+(sample%W)/W*258,y=Math.floor(sample/W)/H*172;
@@ -182,7 +188,7 @@ export function initInkLab() {
   $('#ink-start').addEventListener('click',start);
   $('#ink-play').addEventListener('click',()=>{if(trained)return;running=!running;lastTick=performance.now();phaseStart=lastTick;trainUI();status(running?'Training resumed.':'Paused. Press Resume, or One step to advance one step at a time.');schedule();});
   $('#ink-retrain').addEventListener('click',start);
-  $('#ink-step').addEventListener('click',()=>{running=false;advance();trainUI();});
+  $('#ink-step').addEventListener('click',()=>{running=false;advance();trainUI();if(epoch&&!trained)status('Paused. Press Resume, or One step to advance one step at a time.');});
   function drawTest(){const kind=resultView;draw($('#ink-test-input'),test,'ct');const c=$('#ink-test-input').getContext('2d');if(!scanComplete){c.strokeStyle='#f3916c';c.lineWidth=2;c.strokeRect(0,Math.min(H-10,scanRows)*6,1296,60);}
     draw($('#ink-test-output'),test,kind==='reference'?'reference':'prediction',{prediction:kind==='initial'?initialPrediction:prediction,rows:scanRows});
   }

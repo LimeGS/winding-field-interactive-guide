@@ -2032,3 +2032,43 @@ html{overflow-anchor:none}
 .page .solver-status{min-height:0;font-size:.9375rem;line-height:1.55;margin-top:.75rem}
 .page .solver-controls .lab-stat small{display:block;font-size:.75rem;line-height:1.4;color:var(--faint);margin-top:.25rem}
 @media (max-height:860px){.page .solver-controls .lab-stat small:not(#solver-residual-note){display:none}}
+/* Experiment 04 (ink detector): readable text, a larger progress bar, fewer small parts. */
+#p-ink-4 #ink-lab .ink-lab-steps button{font-size:1rem;padding:.75rem .5rem;min-height:3rem;gap:.5rem}
+#p-ink-4 #ink-lab .ink-lab-steps button span{font-size:.875rem}
+#p-ink-4 #ink-lab .ink-run-head{gap:.75rem 1.5rem}
+#p-ink-4 #ink-lab .ink-run{flex:1 1 26rem;max-width:42rem;min-width:0;width:auto;font-size:1rem;padding:.625rem 1rem;gap:.875rem}
+#p-ink-4 #ink-lab .ink-run-dot{width:.75rem;height:.75rem}
+#p-ink-4 #ink-lab .ink-run-bar{flex:1 1 12rem;height:.75rem;border-radius:2px}
+#p-ink-4 #ink-lab .ink-learning-loop li{font-size:.9375rem}
+#p-ink-4 #ink-lab .ink-phase{font-size:1rem;line-height:1.5}
+#p-ink-4 #ink-lab .ink-lab-panel h4,#p-ink-4 #ink-lab .console-label{font-size:.875rem}
+#p-ink-4 #ink-lab .ink-tool,#p-ink-4 #ink-lab .ink-secondary,#p-ink-4 #ink-lab .ink-lab-actions .button,#p-ink-4 #ink-lab .ink-console .button{font-size:.9375rem;min-height:2.75rem;padding:.5rem .875rem}
+#p-ink-4 #ink-lab .ink-label-control,#p-ink-4 #ink-lab .ink-label-control output,#p-ink-4 #ink-lab select{font-size:.9375rem}
+#p-ink-4 #ink-lab .ink-caption,#p-ink-4 #ink-lab .ink-status,#p-ink-4 #ink-lab .ink-result-note,#p-ink-4 #ink-lab .ink-mask-counts,#p-ink-4 #ink-lab .ink-match-note{font-size:.9375rem;line-height:1.55}
+#p-ink-4 #ink-lab .ink-training-metrics span{font-size:.8125rem}
+#p-ink-4 #ink-lab .ink-training-metrics strong{font-size:1.375rem}
+#p-ink-4 #ink-lab label:has(#ink-speed),#p-ink-4 #ink-lab .ink-loss-chart{display:none}
+#p-ink-4 #ink-lab .ink-mask-visual #ink-paint{align-self:flex-start}
+#p-ink-4 .lab-intro-label{font-size:.875rem}
+/* The breadcrumb already names the experiment: keep the title for screen readers only. */
+#p-ink-4 #ink-experiment-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#p-ink-4 #ink-lab .ink-mask-counts span{font-size:.9375rem}
+#p-ink-4 #ink-lab .ink-mask-counts span:last-child{display:none}
+#p-ink-4 #ink-lab .ink-training-metrics>div{padding:.5rem .875rem}
+#p-ink-4 #ink-lab .ink-training-metrics strong{font-size:1.25rem;line-height:1.3}
+.page #p-ink-4 #ink-lab,#p-ink-4.page #ink-lab{height:clamp(27rem,calc(var(--page-h) - 14.5rem),52rem)}
+#p-ink-4 #ink-lab [data-panel="1"]>.ink-console{grid-template-columns:auto minmax(0,1fr)}
+/* Short screens: the steps, the phase line and the status already guide the detector, so
+   the intro gives its room to the panels. */
+@media (max-height:860px) and (min-width:50.01rem){
+  #p-ink-4 #ink-experiment>.section-heading{display:none!important}
+  .page #p-ink-4 #ink-lab,#p-ink-4.page #ink-lab{height:clamp(27rem,calc(var(--page-h) - 5rem),52rem)}
+}
+
+/* Experiment 01: instruction, slider, then buttons, kept together at every screen size
+   (large screens used to spread them to the full panel height). */
+#field #field-lab .field-console{justify-content:center;gap:12px}
+#field #field-lab .field-console .field-range-grid{margin-top:2px}
+#field #field-lab .field-console .field-metric-grid{margin-top:6px}
+/* Experiment 04: the current stage is shown by its underline; no extra focus box around it. */
+#ink-lab .ink-lab-steps button[aria-current=step]:focus,#ink-lab .ink-lab-steps button[aria-current=step]:focus-visible{outline:none;box-shadow:none}
