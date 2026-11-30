@@ -1,4 +1,4 @@
-import {INK_WIDTH as W,INK_HEIGHT as H,makeFragment,paintMask,collectLabels,exampleMask,InkNetwork,random} from './ink-model.js?v=20261130-ink01';
+import {INK_WIDTH as W,INK_HEIGHT as H,makeFragment,paintMask,collectLabels,exampleMask,InkNetwork,random} from './ink-model.js?v=20261130-ink02';
 // Canvas text in CSS pixels, kept between 13 and 16 px whatever the canvas size.
 // object-fit: contain scales by the smaller of the two ratios.
 const minFont=(c,px)=>{const r=c.canvas.getBoundingClientRect(),m=c.getTransform();if(!r.width||!r.height)return px;const k=Math.hypot(m.a,m.b)*Math.min(r.width/c.canvas.width,r.height/c.canvas.height);return k>0?Math.max(13,Math.min(16,px*k))/k:px;};
@@ -9,6 +9,7 @@ export function initInkLab() {
     <div class="ink-lab-top"><span>EXPERIMENT 04 / THE INK LAB</span><span>PAINT → LEARN → PREDICT</span></div>
     <div class="ink-lab-heading"><h3>Teach a model what to look for.</h3><p>Make a few careful labels. Follow the learning loop. Send the trained network to a fragment it has never seen.</p></div>
     <nav class="ink-lab-steps" aria-label="Ink experiment stages"><button data-stage="0" aria-current="step"><span>01</span> Make a mask</button><button data-stage="1" disabled><span>02</span> Train the model</button><button data-stage="2" disabled><span>03</span> Test a fragment</button></nav>
+    <div class="ink-run ink-bar" id="ink-bar" data-state="idle" data-stage="0"><span class="ink-run-dot" aria-hidden="true"></span><p class="ink-bar-text" id="ink-status" role="status">Start with a few ink strokes and a clean background area. Your labels will drive the experiment.</p><div class="ink-bar-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progress"><span class="ink-run-bar" aria-hidden="true"><i></i></span><span class="ink-run-value"></span></div><div class="ink-bar-cta"></div></div>
     <div class="ink-lab-body">
       <div data-panel="0">
         <p><strong>Paint coral over known ink strokes, then mint over clean papyrus.</strong> Unpainted pixels stay unknown and never become background labels. This high-contrast reference plays the role of aligned, visible evidence.</p>
@@ -24,7 +25,7 @@ export function initInkLab() {
         <div class="ink-lab-actions"><button class="button button-primary" id="ink-start" disabled>Train with my mask <span aria-hidden="true">→</span></button></div>
       </div>
       <div data-panel="1" hidden>
-        <div class="ink-run-head"><h3>Learn by comparing a prediction with known labels.</h3><div class="ink-run" id="ink-train-run" data-state="idle" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Training progress"><span class="ink-run-dot" aria-hidden="true"></span><span class="ink-run-label">Ready</span><span class="ink-run-bar" aria-hidden="true"><i></i></span><span class="ink-run-value"></span></div></div><ol class="ink-learning-loop" aria-label="Learning cycle"><li data-learning-phase="0" aria-current="step">1 · Sample <span>→</span></li><li data-learning-phase="1">2 · Predict <span>→</span></li><li data-learning-phase="2">3 · Compare <span>→</span></li><li data-learning-phase="3">4 · Adjust weights <span>↶</span></li></ol><p class="ink-phase" id="ink-phase">Choose a labelled location, then follow its CT measurements through the network.</p>
+        <div class="ink-run-head"><h3>Learn by comparing a prediction with known labels.</h3></div><ol class="ink-learning-loop" aria-label="Learning cycle"><li data-learning-phase="0" aria-current="step">1 · Sample <span>→</span></li><li data-learning-phase="1">2 · Predict <span>→</span></li><li data-learning-phase="2">3 · Compare <span>→</span></li><li data-learning-phase="3">4 · Adjust weights <span>↶</span></li></ol><p class="ink-phase" id="ink-phase">Choose a labelled location, then follow its CT measurements through the network.</p>
         <div class="ink-lab-actions"><button class="button button-primary" id="ink-play">Pause learning</button><button class="ink-secondary" id="ink-step">One step</button><label class="ink-label-control">Speed <select id="ink-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label><button class="ink-secondary" id="ink-retrain" hidden>Train again <span aria-hidden="true">↻</span></button><button class="button button-primary" id="ink-test" hidden>Test on fragment B <span aria-hidden="true">→</span></button></div>
         <div class="ink-train-grid">
           <div class="ink-lab-panel"><h4>INPUT / FRAGMENT A · CT PATCH</h4><canvas id="ink-training-input" class="ink-canvas" width="864" height="864" role="img" aria-label="CT stack with the currently sampled training location and magnified local slices"></canvas></div>
@@ -37,17 +38,17 @@ export function initInkLab() {
         <p class="ink-caption">Four local CT features feed eight hidden units and one output. Only your painted pixels update the weights. Lower training loss means agreement with those labels; it does not prove that the labels or a new prediction are correct.</p>
       </div>
       <div data-panel="2" hidden>
-        <div class="ink-run-head"><h3>Fragment B: new data, no training labels.</h3><div class="ink-run" id="ink-scan-run" data-state="idle" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Scan progress"><span class="ink-run-dot" aria-hidden="true"></span><span class="ink-run-label">Ready</span><span class="ink-run-bar" aria-hidden="true"><i></i></span><span class="ink-run-value"></span></div></div><p>The scan visits fragment B patch by patch. No labels from B are supplied to the model, and its weights stay fixed.</p>
+        <div class="ink-run-head"><h3>Fragment B: new data, no training labels.</h3></div><p>The scan visits fragment B patch by patch. No labels from B are supplied to the model, and its weights stay fixed.</p>
         <div class="ink-lab-actions"><button class="button button-primary" id="ink-scan-play">Pause scan</button><button class="ink-secondary" id="ink-replay">Scan again</button><div class="ink-view-seg" role="group" aria-label="Show"><button class="ink-tool" data-view="learned" aria-pressed="true">Learned prediction</button><button class="ink-tool" data-view="initial" aria-pressed="false">Before training</button><button class="ink-tool" data-view="reference" aria-pressed="false" disabled>Known reference</button></div></div>
         <div class="ink-lab-grid"><div class="ink-lab-panel"><h4>FRAGMENT B / UNSEEN CT</h4><canvas id="ink-test-input" class="ink-canvas" width="1296" height="864" role="img" aria-label="Previously unseen synthetic CT fragment with a moving inference window"></canvas></div><div class="ink-lab-panel"><h4 id="ink-map-heading">OUTPUT / INK PROBABILITY</h4><canvas id="ink-test-output" class="ink-canvas" width="1296" height="864" role="img" aria-label="Predicted ink map appearing as the model scans the new fragment"></canvas></div></div>
 
         <p class="ink-result-note" id="ink-result-note">Brighter pixels mean stronger predicted ink signal. This detector does not recognize characters or translate text.</p>
         <div class="ink-lab-actions"><button class="ink-secondary" id="ink-edit">Change my mask and retrain</button></div>
       </div>
-      <p class="ink-status" id="ink-status" role="status">Start with a few ink strokes and a clean background area. Your labels will drive the experiment.</p>
     </div>
     <p class="ink-teaching-note">Synthetic papyrus and CT · a tiny neural network trains in this browser. Real ink models use much larger networks, datasets and validation. These invented marks are not an ancient reading. <a href="https://scrollprize.org/tutorial5" target="_blank" rel="noopener noreferrer">Follow the real workflow →</a></p>`;
   const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
+  $('.ink-bar-cta').append($('#ink-start'),$('#ink-test'));
   const train=makeFragment(17),test=makeFragment(83),mask=new Int8Array(W*H).fill(-1),rng=random(12);
   const highTrain=makeFragment(17,3),highTest=makeFragment(83,3);
   const initialModel=new InkNetwork();let model=new InkNetwork(),labels=collectLabels(mask),stage=0,tool=1,brush=4,depth=1,cursor={x:31,y:32},showCursor=false,drawing=false,lastPoint;
@@ -85,9 +86,9 @@ export function initInkLab() {
       if(canvas.height/canvas.width>.8)for(let z=0;z<3;z++){const old=depth;depth=z;c.drawImage(image(fragment,'ct'),Math.max(0,x-5)*3,Math.max(0,y-5)*3,33,33,25+z*134,312,110,110);depth=old;c.fillStyle='#b5bfb3';c.font=minFont(c,14)+'px monospace';c.fillText(`SLICE ${z+1}`,25+z*134,302);}}
     c.restore();
   }
-  function counts(){labels=collectLabels(mask);$('#ink-positive').textContent=`${labels.ink.length} ink pixels`;$('#ink-negative').textContent=`${labels.background.length} background pixels`;$('#ink-positive').classList.toggle('ok',labels.ink.length>=20);$('#ink-negative').classList.toggle('ok',labels.background.length>=20);$('#ink-start').disabled=labels.ink.length<20||labels.background.length<20;$$('[data-stage]')[1].disabled=$('#ink-start').disabled;}
+  function counts(){labels=collectLabels(mask);$('#ink-positive').textContent=`${labels.ink.length} ink pixels`;$('#ink-negative').textContent=`${labels.background.length} background pixels`;$('#ink-positive').classList.toggle('ok',labels.ink.length>=20);$('#ink-negative').classList.toggle('ok',labels.background.length>=20);$('#ink-start').disabled=labels.ink.length<20||labels.background.length<20;$$('[data-stage]')[1].disabled=$('#ink-start').disabled;ctaUI();}
   function status(text){$('#ink-status').textContent=text;}
-  function setStage(value){stage=value;$$('[data-panel]').forEach((el,i)=>el.hidden=i!==stage);$$('[data-stage]').forEach((el,i)=>{if(i===stage)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});running=false;scanRunning=false;trainUI();scanUI();(root.closest('.compact-section')||root).scrollIntoView({block:'start',behavior:'instant'});$$('[data-stage]')[stage].focus({preventScroll:true});}
+  function setStage(value){stage=value;$$('[data-panel]').forEach((el,i)=>el.hidden=i!==stage);$$('[data-stage]').forEach((el,i)=>{if(i===stage)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});running=false;scanRunning=false;$('#ink-bar').dataset.stage=stage;trainUI();scanUI();ctaUI();(root.closest('.compact-section')||root).scrollIntoView({block:'start',behavior:'instant'});$$('[data-stage]')[stage].focus({preventScroll:true});}
   function invalidate(){trained=false;epoch=0;running=false;scanRunning=false;scanComplete=false;$$('[data-stage]')[2].disabled=true;}
   function paint(from,to){invalidate();paintMask(mask,train,from,to,brush,tool);drawPaint();counts();}
   const paintCanvas=$('#ink-paint');
@@ -99,7 +100,7 @@ export function initInkLab() {
   paintCanvas.addEventListener('keydown',e=>{const moves={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]};if(moves[e.key]){e.preventDefault();cursor={x:Math.max(0,Math.min(W-1,cursor.x+moves[e.key][0])),y:Math.max(0,Math.min(H-1,cursor.y+moves[e.key][1]))};showCursor=true;drawPaint();}if(e.code==='Space'){e.preventDefault();paint(cursor,cursor);endPaint();}});
   $$('[data-tool]').forEach(button=>button.addEventListener('click',()=>{tool=Number(button.dataset.tool);$$('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));}));
   $('#ink-brush').addEventListener('input',e=>{brush=Number(e.target.value);$('#ink-brush-value').textContent=brush;drawPaint();});
-  $('#ink-depth').addEventListener('input',e=>{depth=Number(e.target.value);$('#ink-depth-value').textContent=`${depth+1} of 3`;volume($('#ink-volume'),train);});
+  $('#ink-depth').addEventListener('input',e=>{depth=Number(e.target.value);$('#ink-depth-value').textContent=`${depth+1} of 3`;draw($('#ink-volume'),train,'ct');});
   $('#ink-example').addEventListener('click',()=>{invalidate();const example=exampleMask(train);example.forEach((v,i)=>{if(mask[i]===-1)mask[i]=v;});counts();drawPaint();status('Example labels added only in the upper-left area. Paint, erase or correct them before training.');});
   $('#ink-clear').addEventListener('click',()=>{invalidate();mask.fill(-1);counts();drawPaint();status('Mask cleared. Both ink and background need labels again.');});
   // The network follows the learning step on screen: the sampled point lights the
@@ -194,7 +195,7 @@ export function initInkLab() {
   }
   function beginTest(){if(!trained)return;prediction=model.predict(test);initialPrediction=initialModel.predict(test);scanRows=0;scanComplete=false;setStage(2);setView('learned');scanRunning=!motion.matches;scanTick=performance.now();scanUI();drawTest();status(motion.matches?'Ready to scan. Press Start scan when you choose.':'Scanning fragment B, about 10 seconds. The weights stay fixed: no learning happens here.');schedule();}
   $('#ink-test').addEventListener('click',beginTest);$('#ink-replay').addEventListener('click',beginTest);
-  $('#ink-scan-play').addEventListener('click',()=>{scanRunning=!scanRunning;scanTick=performance.now();scanUI();schedule();});
+  $('#ink-scan-play').addEventListener('click',()=>{scanRunning=!scanRunning;scanTick=performance.now();scanUI();status(scanRunning?'Scanning fragment B…':'Scan paused');schedule();});
   function setView(kind){
     resultView=kind;$$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===kind)));
     $('#ink-map-heading').textContent=kind==='reference'?'CHECK / KNOWN SYNTHETIC REFERENCE':kind==='initial'?'OUTPUT / BEFORE TRAINING':'OUTPUT / INK PROBABILITY';
@@ -202,21 +203,29 @@ export function initInkLab() {
   }
   $$('[data-view]').forEach(b=>b.addEventListener('click',()=>{setView(b.dataset.view);drawTest();}));
   // One badge per stage says what is happening, how far along it is, and what comes next.
-  function runBadge(el,state,label,fraction,value){
-    el.dataset.state=state;el.querySelector('.ink-run-label').textContent=label;el.querySelector('.ink-run-value').textContent=value;
-    el.querySelector('.ink-run-bar i').style.transform=`scaleX(${fraction})`;el.setAttribute('aria-valuenow',String(Math.round(fraction*100)));
+  // The bar shows the stage that is on screen: its state, progress and next action.
+  function runBadge(forStage,state,fraction,value){
+    if(stage!==forStage)return;const el=$('#ink-bar');
+    el.dataset.state=state;el.querySelector('.ink-run-value').textContent=value;
+    el.querySelector('.ink-run-bar i').style.transform=`scaleX(${fraction})`;el.querySelector('.ink-bar-progress').setAttribute('aria-valuenow',String(Math.round(fraction*100)));
+  }
+  function ctaUI(){
+    const start=$('#ink-start'),test=$('#ink-test');
+    start.hidden=stage!==0;test.hidden=stage!==1||!trained;
+    start.classList.toggle('ink-cta',stage===0&&!start.disabled);test.classList.toggle('ink-cta',stage===1&&trained);
+    if(stage===0)runBadge(0,start.disabled?'idle':'done',0,'');
   }
   function trainUI(){
     const state=trained?'done':running?'running':epoch?'paused':'idle';
     const left=Math.ceil((120-epoch)/10*4*450/Number($('#ink-speed').value)/1000);
-    runBadge($('#ink-train-run'),state,state==='done'?'Training complete':state==='running'?'Training…':state==='paused'?'Paused':'Ready',epoch/120,state==='running'?`Round ${epoch} / 120 · ~${left} s`:`Round ${epoch} / 120`);
+    runBadge(1,state,epoch/120,state==='running'?`Round ${epoch} / 120 · ~${left} s`:`Round ${epoch} / 120`);
     $('#ink-play').hidden=trained;$('#ink-step').hidden=trained;$('#ink-speed').closest('label').hidden=trained;
     $('#ink-play').textContent=running?'Pause':epoch?'Resume':'Start training';
-    $('#ink-test').hidden=!trained;$('#ink-retrain').hidden=!trained;$('#ink-test').classList.toggle('ink-cta',trained);
+    $('#ink-retrain').hidden=!trained;ctaUI();
   }
   function scanUI(){
     const state=scanComplete?'done':scanRunning?'running':'paused',fraction=Math.min(1,scanRows/H);
-    runBadge($('#ink-scan-run'),state,state==='done'?'Scan complete':state==='running'?'Scanning fragment B…':'Scan paused',fraction,`${Math.round(fraction*100)}%`);
+    runBadge(2,state,fraction,`${Math.round(fraction*100)}%`);
     $('#ink-scan-play').hidden=scanComplete;$('#ink-scan-play').textContent=scanRunning?'Pause scan':scanRows?'Resume scan':'Start scan';
     $$('[data-view]').forEach(b=>{if(b.dataset.view==='reference')b.disabled=!scanComplete;});
     $('.ink-view-seg').classList.toggle('ink-cta',scanComplete);
@@ -226,5 +235,5 @@ export function initInkLab() {
   $$('[data-stage]').forEach(button=>button.addEventListener('click',()=>{const next=Number(button.dataset.stage);if(next===0)edit();else if(next===1){if(!epoch)start();else{setStage(1);network();}}else if(trained)beginTest();}));
   document.addEventListener('visibilitychange',()=>{lastTick=scanTick=performance.now();if(!document.hidden)schedule();});
   motion.addEventListener('change',()=>{if(motion.matches){running=false;scanRunning=false;trainUI();scanUI();network();}});
-  drawPaint();volume($('#ink-volume'),train);counts();
+  drawPaint();draw($('#ink-volume'),train,'ct');counts();
 }

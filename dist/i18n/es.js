@@ -990,4 +990,11 @@ export default {
 "INK PROBABILITY": "PROBABILIDAD DE TINTA",
 "YOUR LABELS": "TUS ETIQUETAS",
 "CURRENT PREDICTION": "PREDICCIÓN ACTUAL",
+"Progress": "Progreso",
+"The CT is read at 17 depths through the surface the segmentation found. The middle slice is that surface; one side goes into the sheet, the other toward the next wrap, often pressed close. Ink lies on the surface, so it shows near the middle slices, and one flat image can miss it.": "La CT se lee a 17 profundidades a través de la superficie que encontró la segmentación. El corte central es esa superficie; un lado entra en la hoja y el otro va hacia la vuelta siguiente, a menudo muy pegada. La tinta está sobre la superficie, así que aparece cerca de los cortes centrales, y una sola imagen plana puede no verla.",
+"next wrap, pressed close": "vuelta siguiente, pegada",
+"gap": "hueco",
+"ink on the surface": "tinta en la superficie",
+"this sheet": "esta hoja",
+"The stack is centred on the surface, so the ink shows near the middle slices.": "La pila está centrada en la superficie, así que la tinta aparece cerca de los cortes centrales.",
 };
