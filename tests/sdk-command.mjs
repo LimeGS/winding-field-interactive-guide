@@ -5,7 +5,7 @@ import {sdkCommand,SDK_IMAGE,SDK_VERSION,INK_FUNCTION} from '../dist/sdk-workben
 import {runWithFakeDocker,splitRun} from './fake-docker.mjs';
 
 assert.match(SDK_VERSION,/^\d+\.\d+\.\d+$/,'pin the image to a stable release');
-assert.equal(SDK_IMAGE,`ghcr.io/limegs/ink-sdk:${SDK_VERSION}`,'the default (GPU) image');
+assert.equal(SDK_IMAGE,`ghcr.io/limegs/ink-sdk:${SDK_VERSION}-cpu`,'0.1.1 is published only as the CPU image');
 
 // Each tab after Install & check runs in the same terminal, so ink() is already defined.
 function inkCalls(command,prepare){
@@ -13,7 +13,7 @@ function inkCalls(command,prepare){
   return calls.map(call=>{
     const {options,args}=splitRun(call,SDK_IMAGE);
     // As the reader, in the folder they run from, with the weights in a named volume.
-    assert.deepEqual(options,['--rm','--gpus','all','--user',`${process.getuid()}:${process.getgid()}`,'-v',`${cwd}:/work`,'-v','ink-sdk-models:/models']);
+    assert.deepEqual(options,['--rm','--user',`${process.getuid()}:${process.getgid()}`,'-v',`${cwd}:/work`,'-v','ink-sdk-models:/models']);
     return args;
   });
 }
