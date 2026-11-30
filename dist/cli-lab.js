@@ -1,18 +1,36 @@
+import { highlightShell } from './highlight.js?v=20261130-cmd01';
 // The official release image: GPU (CUDA) by default; the same tag with -cpu runs without a GPU.
 export const CLI_VERSION = '2.0.1';
 export const CLI_IMAGE = `ghcr.io/limegs/winding-field-cli:${CLI_VERSION}`;
 const CLI_BASE = `https://github.com/LimeGS/winding-field-cli/blob/v${CLI_VERSION}`;
-const CT_VOLUMES = 's3://vesuvius-challenge-open-data/PHercParis4/volumes';
-const CT_SCAN = '20260411134726-2.400um-0.2m-78keV-masked.zarr/2';
+export const CT_VOLUMES = 's3://vesuvius-challenge-open-data/PHercParis4/volumes';
+export const CT_SCAN = '20260411134726-2.400um-0.2m-78keV-masked.zarr/2';
 // One line per terminal: run the image as you, in this folder, with the GPU.
 export const WF_FUNCTION = `wf() { docker run --rm --init --gpus all --user "$(id -u):$(id -g)" \\\n  -v "$PWD:/outputs" ${CLI_IMAGE} "$@"; }`;
 
-export function cliCommand({tab='field',action='flatten'}={}) {
+// The central third of PHerc. Paris 4 at its 9.6 µm level (/2), in voxels ZYX.
+export const CENTER_ROI = '6316 12632 2724 5448 2724 5448';
+// plan and run take the same flags: plan checks the grid and disk and creates nothing.
+function buildCommand(subcommand) {
+  return [
+    `wf ${subcommand} \\`,
+    `  --source ${CT_VOLUMES}/${CT_SCAN} \\`,
+    '  --voxel-um 9.6 \\',
+    `  --roi ${CENTER_ROI} \\`,
+    '  --field-spacing-um 307.2 \\',
+    '  --bounded-preparation \\',
+    '  --until field \\',
+    '  --output runs/paris4-center',
+  ].join('\n');
+}
+
+export function cliCommand({tab='build',action='flatten'}={}) {
   const define = `# Once per terminal: the official winding-field-cli image\n${WF_FUNCTION}\n\n`;
   if(tab==='demo')return `${define}wf doctor\nwf demo --output runs/demo\n\n# Open runs/demo/index.html after the demo finishes.`;
-  const mesh = `${define}mkdir -p runs exports\n\nwf prepared mesh --config paris4-remote.json \\\n  --output runs/paris4-W-60`;
+  if(tab==='build')return `${define}# 1. Check the grid and the disk. Creates nothing.\n${buildCommand('plan')}\n\n# 2. Build the field\n${buildCommand('run')}`;
+  const mesh = `${define}mkdir -p runs exports\n\nwf prepared mesh \\\n  --config paris4-remote.json \\\n  --output runs/paris4-W-60`;
   if (action === 'mesh') return mesh;
-  return `${mesh}\n\nVOLUMES='${CT_VOLUMES}'\nCT="$VOLUMES/${CT_SCAN}"\n\nwf export-sheets --mesh-bundle runs/paris4-W-60 \\\n  --source "$CT" --voxel-um 9.6 --level 0 \\\n  --pitch-um 9.6 --workers 4 \\\n  --output exports/paris4-W-60`;
+  return `${mesh}\n\nwf export-sheets \\\n  --mesh-bundle runs/paris4-W-60 \\\n  --source ${CT_VOLUMES}/${CT_SCAN} \\\n  --voxel-um 9.6 \\\n  --level 0 \\\n  --pitch-um 9.6 \\\n  --workers 4 \\\n  --output exports/paris4-W-60`;
 }
 
 /** A command builder. It executes no commands. */
@@ -21,15 +39,16 @@ export function initCliLab() {
   if (!mount || mount.dataset.cliInitialized) return;
   mount.dataset.cliInitialized = 'true';
   mount.classList.add('command-workbench');
-  const state = { tab: 'field', action: 'flatten' };
+  const state = { tab: 'build', action: 'flatten' };
 
   mount.innerHTML = `
 
     <div class="cli-tabs" role="tablist" aria-label="CLI learning workflows">
-      <button class="cli-tab" id="cli-tab-field" role="tab" aria-controls="cli-panel" aria-selected="true" data-cli-tab="field">Published field</button>
+      <button class="cli-tab" id="cli-tab-build" role="tab" aria-controls="cli-panel" aria-selected="true" data-cli-tab="build">Build a field</button>
+      <button class="cli-tab" id="cli-tab-field" role="tab" aria-controls="cli-panel" aria-selected="false" tabindex="-1" data-cli-tab="field">Published field</button>
       <button class="cli-tab" id="cli-tab-demo" role="tab" aria-controls="cli-panel" aria-selected="false" tabindex="-1" data-cli-tab="demo">Synthetic demo</button>
     </div>
-    <div class="cli-grid" id="cli-panel" role="tabpanel" aria-labelledby="cli-tab-field">
+    <div class="cli-grid" id="cli-panel" role="tabpanel" aria-labelledby="cli-tab-build">
       <div>
         <h3 class="cli-heading" id="cli-heading"></h3>
         <p class="cli-description" id="cli-description"></p>
@@ -52,7 +71,7 @@ export function initCliLab() {
   const selectMarkup = (key, label, items, wide = false, help = '') => `<label class="cli-field ${wide ? 'cli-field-wide' : ''}">${label}<select data-cli-setting="${key}" aria-label="${label}" ${help ? `aria-describedby="cli-${key}-help"` : ''}>${items.map(([value, title]) => `<option value="${value}" ${state[key] === value ? 'selected' : ''}>${title}</option>`).join('')}</select>${help ? `<small id="cli-${key}-help">${help}</small>` : ''}</label>`;
 
   function updateCommand() {
-    $('#cli-command').textContent = cliCommand(state);
+    $('#cli-command').innerHTML = highlightShell(cliCommand(state));
   }
 
   function render() {
@@ -64,7 +83,11 @@ export function initCliLab() {
     $('#cli-panel').setAttribute('aria-labelledby', `cli-tab-${state.tab}`);
     const facts = [];
     let fields = '';
-    if (state.tab === 'demo') {
+    if (state.tab === 'build') {
+      $('#cli-heading').textContent = 'Your own field. The central third of a scroll.';
+      $('#cli-description').textContent = 'PHerc. Paris 4 (Scroll 1), public CT at 9.6 µm. Two commands with the same settings: plan checks the grid and the disk without creating anything, run builds the field. Nothing is downloaded beforehand; the CT streams from the open-data bucket.';
+      facts.push('The region: the central third of the scan on each axis, in voxels of the 9.6 µm level (Z Y X ranges). --voxel-um 9.6 is required: the scan does not record its units.', 'run prepares the observations (the Lasagna and Qual V2 models on the CT, then fibres), solves the field and stops there (--until field). The model weights, about 0.5 GB, download on the first run.', '--bounded-preparation runs the models window by window and keeps only coarse maps on the field grid, within a fixed disk allowance (12 GiB by default). Without it, the run keeps dense 9.6 µm maps of the whole region: several terabytes here.', 'The field grid is 199 × 87 × 87 points, about 304 to 306 µm apart: in this mode 307.2 µm is a maximum, and the grid is adjusted to span the region exactly.', 'Not measured yet: how long run takes, its GPU memory and its peak disk. The 12 GiB that plan reports is that allowance, not a measurement; the CT it reads (about 63 GB) streams and is not counted.', 'The result is the field in runs/paris4-center, with its receipt in FIELD.json. If the run stops, wf resume runs/paris4-center continues it with the same settings.');
+    } else if (state.tab === 'demo') {
       $('#cli-heading').textContent = 'Your first experiment. No ancient data required.';
       $('#cli-description').textContent = 'Start with the repository’s own synthetic CT demo. It creates curved layers, runs the workflow and gives you a local gallery to inspect.';
       facts.push('doctor checks the installed environment.', 'demo uses generated curved layers, not an ancient manuscript.', 'The gallery links 3D meshes, flat charts and their correspondence.');
@@ -76,8 +99,8 @@ export function initCliLab() {
     }
     $('#cli-fields').innerHTML = fields;
     $('#cli-fields').hidden = !fields;
-    $('#cli-configs').hidden = state.tab === 'demo';
-    $('#cli-instructions').href = `${CLI_BASE}/${state.tab === 'demo' ? 'README.md' : 'docs/FLATTENING.md'}`;
+    $('#cli-configs').hidden = state.tab !== 'field';
+    $('#cli-instructions').href = `${CLI_BASE}/${state.tab === 'field' ? 'docs/FLATTENING.md' : 'README.md'}`;
     $('#cli-facts').hidden = !facts.length;
     $('#cli-facts').replaceChildren(...facts.map(fact => {
       const element = document.createElement('div');
