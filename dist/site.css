@@ -1953,9 +1953,9 @@ html:not([lang="en"]) .page .solver-controls .range-control{margin:.45rem 0}
 @media (max-width:60rem){
   .page-cover .hero{display:flex;flex-direction:column;align-items:stretch;gap:0}
   .page-cover .hero-copy{display:contents}
-  .page-cover .hero .eyebrow{order:1}
-  .page-cover .hero h1{order:2}
-  .page-cover .hero-specimen{order:3;margin:1rem auto 0;height:min(26rem,62vw + 6rem)}
+  .page-cover .hero .eyebrow{order:1;margin:.875rem 0 0}
+  .page-cover .hero h1{order:2;margin-top:1.375rem}
+  .page-cover .hero-specimen{order:3;margin:1rem auto 0;height:auto;min-height:0}
   .page-cover .hero-question{order:4}
   .page-cover .hero-description{order:5}
   .page-cover .hero-byline{order:6}
@@ -2165,3 +2165,17 @@ html{overflow-anchor:none}
 }
 /* 04 · unwrap on phones: the mask switch lines up with the slider and button. */
 @media (max-width:50rem){.page .unwrap-controls .toggle-control{width:100%;margin-inline:0;justify-content:flex-start;justify-self:stretch}}
+
+/* Phones: the ink detector grows with its content instead of clipping to a fixed box,
+   so the brush, the step buttons and the results stay reachable below the canvas. */
+@media (max-width:50rem){
+  #ink-experiment #ink-lab,.page #p-ink-4 #ink-lab,#p-ink-4.page #ink-lab{overflow:visible;flex:none;height:auto}
+  #p-ink-4 #ink-lab .ink-lab-steps button{min-height:2.75rem}
+  #p-ink-4 #ink-lab .ink-lab-steps button span{font-size:.8125rem}
+  #ink-lab .ink-lab-body,#ink-lab [data-panel],#ink-lab .ink-mask-visual,#ink-lab .ink-mask-visual .ink-lab-panel{flex:none;min-height:auto}
+  #ink-lab .ink-lab-grid{height:auto}
+  #ink-lab .ink-console{border-left:0;padding-left:0}
+  #ink-lab .ink-learning-loop{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+}
+/* Phones scroll through a page, so the unwrap illustration need not shrink to fit one screen. */
+@media (max-width:50rem){.page .unwrap-lab canvas{height:clamp(17rem,70vw,22rem)}}

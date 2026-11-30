@@ -3,7 +3,7 @@
 // Extra material (notebooks, glossary terms, credits) opens in place as a
 // panel, so nothing ever sends the reader to another part of the guide.
 
-import { t } from './i18n.js?v=20261130-cmd08';
+import { t } from './i18n.js?v=20261130-cmd09';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -101,7 +101,7 @@ export function initPager() {
   const status = nav.querySelector('.pager-status');
   const bar = nav.querySelector('.pager-progress i');
   const links = [...nav.querySelectorAll('.pager-index a')];
-  let current = -1;
+  let current = -1, shownMore = null;
 
   // A page being turned to; kept briefly so a layout change mid-move can re-aim.
   let heading = null, headingTimer = 0;
@@ -138,6 +138,26 @@ export function initPager() {
     if (arriving) arriving.tabs[direction > 0 ? 0 : arriving.tabs.length - 1].click();
   }
 
+  // A page taller than the window (phones stack every page) is read through first:
+  // Next and Back move within it, and turn the page only at its end (or start).
+  const barTop = () => nav.getBoundingClientRect().top || window.innerHeight;
+  function rest(index, direction) {
+    const page = pages[index];
+    if (!page) return 0;
+    const box = page.getBoundingClientRect();
+    return direction > 0 ? Math.max(0, box.bottom - barTop()) : Math.max(0, -box.top);
+  }
+  // Less than this past the bar is only the page's bottom padding, not unread content.
+  const slack = 40;
+  function within(direction) {
+    const left = rest(current, direction);
+    if (left <= slack) return false;
+    // Keep a strip of the last screen in view; take a short remainder in one move.
+    const step = left <= barTop() * 0.95 ? left : barTop() * 0.85;
+    window.scrollBy({ top: direction * step, behavior: reducedMotion ? 'auto' : 'smooth' });
+    return true;
+  }
+
   function measure() {
     const line = window.innerHeight * 0.4;
     let found = 0;
@@ -156,8 +176,9 @@ export function initPager() {
 
   function update(force = false) {
     const index = measure();
-    if (index === current && !force) return;
-    current = index;
+    const more = !actionOf(index) && rest(index, 1) > slack;
+    if (index === current && more === shownMore && !force) return;
+    current = index; shownMore = more;
     const page = pages[index];
     const chapterIndex = chapterOf(index);
     const chapter = chapters[chapterIndex];
@@ -168,7 +189,7 @@ export function initPager() {
     const nextStep = steps && steps.at < steps.tabs.length - 1 ? clean(steps.tabs[steps.at + 1]) : '';
     const backStep = steps && steps.at > 0 ? clean(steps.tabs[steps.at - 1]) : '';
     const action = nextStep ? null : actionOf(index);
-    const restart = last && !nextStep && !action;
+    const restart = last && !nextStep && !action && !more;
     back.disabled = index === 0 && !backStep;
     next.classList.toggle('pager-restart', restart);
     next.classList.toggle('pager-action', !!action);
@@ -179,6 +200,12 @@ export function initPager() {
       next.querySelector('.pager-next-title').textContent = '';
       next.querySelector('.pager-next-icon').textContent = '→';
       next.setAttribute('aria-label', words);
+    } else if (more) {
+      // The page goes on below the window: Next reads on before turning it.
+      next.querySelector('.pager-btn-label').textContent = 'Keep reading';
+      next.querySelector('.pager-next-title').textContent = '';
+      next.querySelector('.pager-next-icon').textContent = '↓';
+      next.setAttribute('aria-label', t('Keep reading'));
     } else {
     const nextLabel = restart ? 'Start over' : index === 0 && !nextStep ? 'Start reading' : 'Next';
     next.querySelector('.pager-btn-label').textContent = nextLabel;
@@ -230,8 +257,8 @@ export function initPager() {
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule, { passive: true });
 
-  back.addEventListener('click', () => advance(-1));
-  next.addEventListener('click', () => { const action = actionOf(current); if (action) action.click(); else advance(1); });
+  back.addEventListener('click', () => { if (!within(-1)) advance(-1); });
+  next.addEventListener('click', () => { const action = actionOf(current); if (action) action.click(); else if (!within(1)) advance(1); });
   // A step chosen any way (tab, keys, Next) relabels Next and Back.
   // So does a page action that appears, disappears, or becomes ready.
   new MutationObserver(records => {

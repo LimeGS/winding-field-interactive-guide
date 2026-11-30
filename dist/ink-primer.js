@@ -1,5 +1,5 @@
-import {makeFragment} from './ink-model.js?v=20261130-cmd08';
-import {t} from './i18n.js?v=20261130-cmd08';
+import {makeFragment} from './ink-model.js?v=20261130-cmd09';
+import {t} from './i18n.js?v=20261130-cmd09';
 
 const lessons = [
   ['01 / THE INPUT','Keep the depth. Follow the surface.',
@@ -66,37 +66,55 @@ export function initInkPrimer() {
     const lead=size*1.25,top=y+h/2-(lines.length*lead)/2+size*.9;
     ctx.fillStyle=color;lines.forEach((l,i)=>ctx.fillText(l,x+8,top+i*lead));
   }
+  // A sentence wrapped to a width (translated first, so the words of the reader's language wrap).
+  function para(value,x,y,width,size=13,color='#bac6b6') {
+    const r=canvas.getBoundingClientRect().width,m=ctx.getTransform(),k=Math.hypot(m.a,m.b)*(r/canvas.width);if(k>0&&size*k<12)size=12/k;
+    ctx.font=`${size}px system-ui,sans-serif`;const lines=[];let line='';
+    for(const word of t(value).split(/\s+/)){const next=line?`${line} ${word}`:word;if(line&&ctx.measureText(next).width>width){lines.push(line);line=word;}else line=next;}
+    if(line)lines.push(line);
+    ctx.fillStyle=color;lines.forEach((l,i)=>ctx.fillText(l,x,y+i*size*1.3));
+    return y+lines.length*size*1.3;
+  }
   function arrow(x1,y1,x2,y2,color='#d3f87a') {ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2-7*Math.cos(a-.5),y2-7*Math.sin(a-.5));ctx.lineTo(x2,y2);ctx.lineTo(x2-7*Math.cos(a+.5),y2-7*Math.sin(a+.5));ctx.stroke();}
   function image(view,x,y,w,h,d=depth) {sx.putImageData(new ImageData(primerPixels(fragment,{view,depth:d,cutoff}),fragment.w,fragment.h),0,0);ctx.drawImage(scratch,x,y,w,h);}
   function draw() {
-    const narrow=canvas.clientWidth<500,w=narrow?360:600,h=step===2&&narrow?365:330;
+    const narrow=canvas.clientWidth<500,w=narrow?360:600,h=narrow?(step===0?470:step===2?365:330):330;
     const ratio=Math.min(devicePixelRatio||1,3),scale=canvas.clientWidth/w*ratio;
     canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);canvas.style.aspectRatio=`${w}/${h}`;
     ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#0b100d';ctx.fillRect(0,0,w,h);
     const x=20,gap=narrow?24:40,pw=(w-40-gap)/2,ph=pw*2/3,right=x+pw+gap,top=narrow?92:76;
     if(step===0) {
       // Left: the stack seen from the side, one line per slice. Right: the chosen slice.
-      text('SIDE VIEW · 17 SLICES',x,32,13,'#d3f87a');text('THE CHOSEN SLICE',right,32,13,'#d3f87a');
-      const row=ph/16,yOf=k=>top+k*row;
+      // On a phone the two sit one above the other, each at full width.
+      const sw=narrow?w-40:pw,sh=narrow?160:ph,stop=narrow?48:top;
+      text('SIDE VIEW · 17 SLICES',x,32,13,'#d3f87a');if(!narrow)text('THE CHOSEN SLICE',right,32,13,'#d3f87a');
+      const row=sh/16,yOf=k=>stop+k*row;
       // Next wrap at the top, a gap, then this sheet from the surface (the middle slice) down.
-      ctx.fillStyle='#2e2a21';ctx.fillRect(x,yOf(0)-row/2,pw,row*3);
-      ctx.fillStyle='#3a3427';ctx.fillRect(x,yOf(8),pw,row*7.5);
-      ctx.fillStyle='rgba(255,145,121,.55)';ctx.fillRect(x,yOf(8)-row*.45,pw,row*.9);
-      for(let k=0;k<17;k++){const on=k===depth;ctx.strokeStyle=on?'#d3f87a':'#56634f';ctx.lineWidth=on?3:1;ctx.beginPath();ctx.moveTo(x,yOf(k));ctx.lineTo(x+pw,yOf(k));ctx.stroke();}
+      ctx.fillStyle='#2e2a21';ctx.fillRect(x,yOf(0)-row/2,sw,row*3);
+      ctx.fillStyle='#3a3427';ctx.fillRect(x,yOf(8),sw,row*7.5);
+      ctx.fillStyle='rgba(255,145,121,.55)';ctx.fillRect(x,yOf(8)-row*.45,sw,row*.9);
+      for(let k=0;k<17;k++){const on=k===depth;ctx.strokeStyle=on?'#d3f87a':'#56634f';ctx.lineWidth=on?3:1;ctx.beginPath();ctx.moveTo(x,yOf(k));ctx.lineTo(x+sw,yOf(k));ctx.stroke();}
       // Labels sit on a dark chip at the right edge, so the slice lines never cross the words.
-      const chip=(label,k,color)=>{ctx.font='12px system-ui,sans-serif';text('',0,0,12);const size=parseFloat(ctx.font),tw=ctx.measureText(label).width,cx=x+pw-tw-14,cy=yOf(k);
+      const chip=(label,k,color)=>{ctx.font='12px system-ui,sans-serif';text('',0,0,12);const size=parseFloat(ctx.font),tw=ctx.measureText(label).width,cx=x+sw-tw-14,cy=yOf(k);
         ctx.fillStyle='#0b100d';ctx.fillRect(cx-6,cy-size*.75,tw+12,size*1.5);text(label,cx,cy+size*.35,12,color);};
       chip('next wrap, pressed close',1,'#bac6b6');chip('gap',5,'#bac6b6');chip('ink on the surface',8,'#ff9179');chip('this sheet',12,'#d8c9a8');
-      image('ct',right,top,pw,ph);
-      const visible=Math.abs(depth-8)<=1;
-      text(`Slice ${depth+1} / 17`,right,top+ph+28,13,'#e9ecde');
-      text(visible?'Ink visible at this depth':'No ink at this depth',right+(narrow?0:110),top+ph+28,13,visible?'#ff9179':'#bac6b6');
-      text('The stack is centred on the surface, so the ink shows near the middle slices.',x,h-25,narrow?12:13);
+      const visible=Math.abs(depth-8)<=1,note=visible?'Ink visible at this depth':'No ink at this depth',noteColor=visible?'#ff9179':'#bac6b6';
+      if(narrow) {
+        const it=262,iw=210,ih=140,tx=x+iw+14;
+        text('THE CHOSEN SLICE',x,248,13,'#d3f87a');image('ct',x,it,iw,ih);
+        text(`Slice ${depth+1} / 17`,tx,it+16,13,'#e9ecde');para(note,tx,it+42,w-20-tx,12,noteColor);
+        para('The stack is centred on the surface, so the ink shows near the middle slices.',x,it+ih+30,w-40,12);
+      } else {
+        image('ct',right,top,pw,ph);
+        text(`Slice ${depth+1} / 17`,right,top+ph+28,13,'#e9ecde');
+        text(note,right+110,top+ph+28,13,noteColor);
+        text('The stack is centred on the surface, so the ink shows near the middle slices.',x,h-25,13);
+      }
     } else if(step===1) {
-      text('INK LABELS',x,32,13,'#ff9179');text('SUPERVISION MASK',right,32,13,'#d3f87a');
+      if(narrow){para('INK LABELS',x,30,pw,12,'#ff9179');para('SUPERVISION MASK',right,30,pw,12,'#d3f87a');}else{text('INK LABELS',x,32,13,'#ff9179');text('SUPERVISION MASK',right,32,13,'#d3f87a');}
       image('labels',x,top,pw,ph);image(mask?'mask':'ct',right,top,pw,ph);
-      text('Coral: known ink',x,top+ph+30,12,'#ff9179');text(mask?'Lime: trusted pixels':'Reveal which pixels count',right,top+ph+30,12,mask?'#d3f87a':'#bac6b6');
-      text('The rest of the fragment contributes no training loss.',x,h-25,narrow?11:13);
+      para('Coral: known ink',x,top+ph+30,pw,12,'#ff9179');para(mask?'Lime: trusted pixels':'Reveal which pixels count',right,top+ph+30,pw,12,mask?'#d3f87a':'#bac6b6');
+      if(narrow)para('The rest of the fragment contributes no training loss.',x,h-42,w-40,12);else text('The rest of the fragment contributes no training loss.',x,h-25,13);
     } else if(step===2) {
       if(narrow) {
         [['17-slice CT patch','#bac6b6'],['Local 3D stem','#93caca'],['2D U-Net: context + detail','#d3f87a'],['2D ink scores','#e9ecde']].forEach(([label,color],i)=>{box(28,18+i*65,w-56,44,label,color);if(i<3)arrow(w/2,64+i*65,w/2,79+i*65);});
@@ -112,11 +130,11 @@ export function initInkPrimer() {
         else{text('New CT patches pass through the saved detector.',30,275,15,'#93caca');text('No loss calculation or optimizer step is needed.',30,305,13);}
       }
     } else {
-      text('OVERLAPPING CT PATCHES',x,32,narrow?11:13,'#93caca');text('BLENDED INK SCORES',right,32,narrow?11:13,'#d3f87a');
+      if(narrow){para('OVERLAPPING CT PATCHES',x,30,pw,12,'#93caca');para('BLENDED INK SCORES',right,30,pw,12,'#d3f87a');}else{text('OVERLAPPING CT PATCHES',x,32,13,'#93caca');text('BLENDED INK SCORES',right,32,13,'#d3f87a');}
       image('ct',x,top,pw,ph);image('map',right,top,pw,ph);
       ctx.strokeStyle='#93caca';ctx.setLineDash([4,4]);for(let k=0;k<3;k++)ctx.strokeRect(x+pw*.12+k*pw*.19,top+ph*.24,pw*.35,ph*.5);ctx.setLineDash([]);
-      text(`Display cutoff: ${cutoff.toFixed(2)}`,right,top+ph+28,12,'#e9ecde');
-      text('Compare strokes, depth windows and background.',x,h-25,narrow?11:13);
+      para(`Display cutoff: ${cutoff.toFixed(2)}`,right,top+ph+28,pw,12,'#e9ecde');
+      if(narrow)para('Compare strokes, depth windows and background.',x,h-42,w-40,12);else text('Compare strokes, depth windows and background.',x,h-25,13);
     }
   }
   function render() {
