@@ -5,6 +5,9 @@ const fragment=makeFragment(17);
 const ct0=primerPixels(fragment,{depth:0}),ct8=primerPixels(fragment,{depth:8});
 assert.equal(ct0.length,fragment.w*fragment.h*4);
 assert.notDeepEqual(ct0,ct8,'scrubbing depth must change the synthetic CT slice');
+// Ink shows only in the middle slices: its contrast at slice 9 must dwarf that at slice 1.
+function inkContrast(px){let ink=0,bg=0,ni=0,nb=0;for(let i=0;i<fragment.valid.length;i++){if(!fragment.valid[i])continue;if(fragment.truth[i]>.8){ink+=px[i*4];ni++;}else if(fragment.truth[i]===0){bg+=px[i*4];nb++;}}return ink/ni-bg/nb;}
+assert(inkContrast(ct8)>40&&inkContrast(ct0)<10,`ink contrast by depth: slice 1 ${inkContrast(ct0).toFixed(1)}, slice 9 ${inkContrast(ct8).toFixed(1)}`);
 const mask=primerPixels(fragment,{view:'mask'}),labels=primerPixels(fragment,{view:'labels'});
 let trustedInk=0,trustedBackground=0,ignoredInk=0;
 for(let i=0;i<fragment.valid.length;i++){

@@ -1,10 +1,10 @@
-import {makeFragment} from './ink-model.js?v=20261130-solver01';
-import {t} from './i18n.js?v=20261130-solver01';
+import {makeFragment} from './ink-model.js?v=20261130-ink01';
+import {t} from './i18n.js?v=20261130-ink01';
 
 const lessons = [
   ['01 / THE INPUT','Keep the depth. Follow the surface.',
-   'Sample CT along the surface normals to make a stack around the reconstructed surface: a surface volume. A small 3D patch preserves clues above and below the surface that one flattened slice would discard.',
-   'Scrub the depth. The geometry provides an address; it does not label ink.'],
+   'The CT is read at 17 depths across the papyrus surface, from just above it to just below it. That stack is the surface volume. Ink sits in a thin band near the middle, so one flat image can miss it.',
+   'Move the slider through the 17 slices and watch where the letters appear. The surface tells the model where to look; it does not say where the ink is.'],
   ['02 / THE SUPERVISION','Unlabelled is an unanswered question.',
    'An ink label tells the model what to predict. A separate supervision mask tells the loss where that label is trusted. Inside it, both ink and clean background teach the detector. Outside it, pixels are ignored.',
    'Reveal the mask. The teaching region is deliberately smaller than the fragment. A held-out region stays outside training.'],
@@ -24,8 +24,10 @@ export function primerPixels(fragment,{depth=8,view='ct',cutoff=.3}={}) {
     if(fragment.valid[i]) {
       const x=i%fragment.w*216/fragment.w,y=Math.floor(i/fragment.w)*144/fragment.h;
       const trusted=x>24&&x<103&&y>35&&y<105;
-      const z=Math.max(0,Math.min(2,depth/8)),a=Math.floor(z),b=Math.min(2,a+1);
-      const ct=fragment.slices[a][i]*(1-z+a)+fragment.slices[b][i]*(z-a);
+      // Schematic depth profile: papyrus fills slices 4–14 and fades to near-empty outside them
+      // (slices 1–2 and 16–17); ink shows only in a narrow band around the middle slice.
+      const sheet=Math.exp(-(((depth-8)/5)**4)),inkBand=Math.exp(-(((depth-8)/1.6)**2));
+      const ct=Math.min(1,.08+(fragment.slices[0][i]-.08)*(.08+.92*sheet)+fragment.truth[i]*.3*inkBand);
       const truth=fragment.truth[i];
       const score=Math.max(0,Math.min(1,.08+truth*.76+.05*Math.sin(x*.7+y*.3)+.58*Math.exp(-((x-163)**2+(y-111)**2)/55)));
       color=[ct*225,ct*230,ct*224];
@@ -44,7 +46,7 @@ export function initInkPrimer() {
   const fragment=makeFragment(17,3),scratch=document.createElement('canvas');
   scratch.width=fragment.w;scratch.height=fragment.h;
   const sx=scratch.getContext('2d'),tabs=[...root.querySelectorAll('[data-primer-step]')];
-  let step=0,depth=8,mask=false,training=true,cutoff=.3,oldWidth=0;
+  let step=0,depth=2,mask=false,training=true,cutoff=.3,oldWidth=0;
   const $=s=>root.querySelector(s);
   function text(value,x,y,size=13,color='#bac6b6') {const r=canvas.getBoundingClientRect().width,m=ctx.getTransform(),k=Math.hypot(m.a,m.b)*(r/canvas.width);if(k>0&&size*k<12)size=12/k;ctx.fillStyle=color;ctx.font=`${size}px system-ui,sans-serif`;ctx.fillText(value,x,y);}
   // Box labels are translated first, then wrapped (and shrunk only if needed) to stay inside the box.
@@ -71,11 +73,21 @@ export function initInkPrimer() {
     ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#0b100d';ctx.fillRect(0,0,w,h);
     const x=20,gap=narrow?24:40,pw=(w-40-gap)/2,ph=pw*2/3,right=x+pw+gap,top=narrow?92:76;
     if(step===0) {
-      text('SURFACE VOLUME',x,32,13,'#d3f87a');text('SELECTED SLICE',right,32,13,'#d3f87a');
-      for(let k=4;k>=0;k--){ctx.strokeStyle='#526446';ctx.strokeRect(x+k*3,top-k*5,pw,ph);}
-      image('ct',x,top,pw,ph);ctx.strokeStyle='#d3f87a';ctx.strokeRect(x,top,pw,ph);
-      image('ct',right,top,pw,ph);text(`Slice ${depth+1} / 17`,right,top+ph+28,13,'#e9ecde');
-      text('x, y: along the surface',x,h-47,12);text('z: through the surface',x,h-25,12);
+      // Left: the stack seen from the side, one line per slice. Right: the chosen slice.
+      text('SIDE VIEW · 17 SLICES',x,32,13,'#d3f87a');text('THE CHOSEN SLICE',right,32,13,'#d3f87a');
+      const row=ph/16,yOf=k=>top+k*row;
+      ctx.fillStyle='#3a3427';ctx.fillRect(x,yOf(3)-row/2,pw,row*11);
+      ctx.fillStyle='rgba(255,145,121,.28)';ctx.fillRect(x,yOf(6)-row/2,pw,row*5);
+      for(let k=0;k<17;k++){const on=k===depth;ctx.strokeStyle=on?'#d3f87a':'#56634f';ctx.lineWidth=on?3:1;ctx.beginPath();ctx.moveTo(x,yOf(k));ctx.lineTo(x+pw,yOf(k));ctx.stroke();}
+      // Labels sit on a dark chip at the right edge, so the slice lines never cross the words.
+      const chip=(label,k,color)=>{ctx.font='12px system-ui,sans-serif';text('',0,0,12);const size=parseFloat(ctx.font),tw=ctx.measureText(label).width,cx=x+pw-tw-14,cy=yOf(k);
+        ctx.fillStyle='#0b100d';ctx.fillRect(cx-6,cy-size*.75,tw+12,size*1.5);text(label,cx,cy+size*.35,12,color);};
+      chip('above the papyrus',1,'#bac6b6');chip('papyrus',4,'#d8c9a8');chip('ink band',8,'#ff9179');chip('below the papyrus',15,'#bac6b6');
+      image('ct',right,top,pw,ph);
+      const visible=Math.abs(depth-8)<=2;
+      text(`Slice ${depth+1} / 17`,right,top+ph+28,13,'#e9ecde');
+      text(visible?'Ink visible at this depth':'No ink at this depth',right+(narrow?0:110),top+ph+28,13,visible?'#ff9179':'#bac6b6');
+      text('Ink sits in a thin band near the middle slices.',x,h-25,narrow?12:13);
     } else if(step===1) {
       text('INK LABELS',x,32,13,'#ff9179');text('SUPERVISION MASK',right,32,13,'#d3f87a');
       image('labels',x,top,pw,ph);image(mask?'mask':'ct',right,top,pw,ph);
