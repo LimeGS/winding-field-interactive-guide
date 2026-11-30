@@ -7,13 +7,14 @@ import tempfile
 sys.path[:0] = [str(Path(p).resolve() / 'src') for p in sys.argv[1:3]]
 import numpy as np
 import zarr
-from winding_field.original_tifxyz import export_xyz
+from winding_field.flattening.original_tifxyz import export_xyz
 from ink_sdk.registry import get_profile
 from ink_sdk.resolver import build_segment, with_render_spec
 from ink_sdk.contracts import RunContext
 from ink_sdk.renderers.vc_render_tifxyz import VcRenderTifxyzRenderer, _mesh_arrays
 
-settings = json.loads((Path(__file__).resolve().parent.parent / 'dist/examples/paris4-flattening.json').read_text())
+# The guide's 9.6 µm frame (export-sheets --pitch-um 9.6 on the PHerc. Paris 4 L2 frame).
+settings = dict(pitch_um=9.6, output_frame=dict(id='PHercParis4/20260411134726:L2', origin_xyz_um=[0, 0, 0], voxel_um=9.6))
 with tempfile.TemporaryDirectory(prefix='mesh-ink-handoff-') as temporary:
     root = Path(temporary)
     y, x = np.mgrid[:12, :12]

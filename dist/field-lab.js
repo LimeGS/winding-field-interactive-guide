@@ -1,4 +1,4 @@
-import { windingColor } from './winding-colors.js?v=20261123-ink';
+import { windingColor } from './winding-colors.js?v=20261130-v201';
 
 /**
  * Synthetic local-coordinate lesson. This is an analytic teaching model, not
@@ -9,7 +9,7 @@ export function initFieldLab() {
   const root = document.getElementById('field-lab');
   if (!root || root.dataset.initialized === 'true') return;
   root.dataset.initialized = 'true';
-  const source = 'https://github.com/LimeGS/winding-field/blob/6dad095dd3b909687a13cdc8f5b7b3db8f3ffddc';
+  const source = 'https://github.com/LimeGS/winding-field/blob/793c2891ba11cb73a58124cc8fc2864018381dae';
   root.innerHTML = `
     <style>
       #field-lab{container:field-lab / inline-size;min-width:0;font-size:1rem}

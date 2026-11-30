@@ -1,13 +1,18 @@
-const CLI_REVISION = '59e1a105a2fd4016d8a8e508a862d58b13c22f50';
-const CLI_BASE = `https://github.com/LimeGS/winding-field-cli/blob/${CLI_REVISION}`;
+// The official release image: GPU (CUDA) by default; the same tag with -cpu runs without a GPU.
+export const CLI_VERSION = '2.0.1';
+export const CLI_IMAGE = `ghcr.io/limegs/winding-field-cli:${CLI_VERSION}`;
+const CLI_BASE = `https://github.com/LimeGS/winding-field-cli/blob/v${CLI_VERSION}`;
 const CT_VOLUMES = 's3://vesuvius-challenge-open-data/PHercParis4/volumes';
 const CT_SCAN = '20260411134726-2.400um-0.2m-78keV-masked.zarr/2';
+// One line per terminal: run the image as you, in this folder, with the GPU.
+export const WF_FUNCTION = `wf() { docker run --rm --init --gpus all --user "$(id -u):$(id -g)" \\\n  -v "$PWD:/outputs" ${CLI_IMAGE} "$@"; }`;
 
 export function cliCommand({tab='field',action='flatten'}={}) {
-  if(tab==='demo')return 'winding-field doctor\nwinding-field demo --output runs/demo\n\n# Open runs/demo/index.html after the demo finishes.';
-  const mesh = 'mkdir -p runs exports\n\nwinding-field prepared mesh --config paris4-remote.json \\\n  --output runs/paris4-W-60';
+  const define = `# Once per terminal: the official winding-field-cli image\n${WF_FUNCTION}\n\n`;
+  if(tab==='demo')return `${define}wf doctor\nwf demo --output runs/demo\n\n# Open runs/demo/index.html after the demo finishes.`;
+  const mesh = `${define}mkdir -p runs exports\n\nwf prepared mesh --config paris4-remote.json \\\n  --output runs/paris4-W-60`;
   if (action === 'mesh') return mesh;
-  return `${mesh}\n\nVOLUMES='${CT_VOLUMES}'\nCT="$VOLUMES/${CT_SCAN}"\n\nwinding-field export-sheets --mesh-bundle runs/paris4-W-60 \\\n  --flattening-solver lscm --scope sheet \\\n  --flattening-config paris4-flattening.json \\\n  --source "$CT" --voxel-um 9.6 --level 0 \\\n  --export-tifxyz --output exports/paris4-W-60`;
+  return `${mesh}\n\nVOLUMES='${CT_VOLUMES}'\nCT="$VOLUMES/${CT_SCAN}"\n\nwf export-sheets --mesh-bundle runs/paris4-W-60 \\\n  --source "$CT" --voxel-um 9.6 --level 0 \\\n  --pitch-um 9.6 --workers 4 \\\n  --output exports/paris4-W-60`;
 }
 
 /** A command builder. It executes no commands. */
@@ -29,12 +34,12 @@ export function initCliLab() {
         <h3 class="cli-heading" id="cli-heading"></h3>
         <p class="cli-description" id="cli-description"></p>
         <div class="cli-fields" id="cli-fields"></div>
-        <div class="cli-configs" id="cli-configs"><p>Save both files in your working directory, then run the commands.</p><div><a href="./examples/paris4-remote.json" download="paris4-remote.json">Mesh config ↓</a><a href="./examples/paris4-flattening.json" download="paris4-flattening.json">Flattening config ↓</a><a href="https://huggingface.co/datasets/LimeGS/winding-field-PHerc.Paris.4-307.2um" target="_blank" rel="noopener noreferrer">View field ↗</a></div></div>
+        <div class="cli-configs" id="cli-configs"><p>Save the mesh config in your working directory, then run the commands.</p><div><a href="./examples/paris4-remote.json" download="paris4-remote.json">Mesh config ↓</a><a href="https://huggingface.co/datasets/LimeGS/winding-field-PHerc.Paris.4-307.2um" target="_blank" rel="noopener noreferrer">View field ↗</a></div></div>
         <div class="cli-facts" id="cli-facts"></div>
       </div>
       <div>
         <div class="cli-console terminal">
-          <div class="cli-bar"><span class="cli-dot"></span><span class="cli-dot"></span><span class="cli-dot"></span><span>~/winding-field-cli</span><span class="cli-label">Command builder</span></div>
+          <div class="cli-bar"><span class="cli-dot"></span><span class="cli-dot"></span><span class="cli-dot"></span><span>~/paris4</span><span class="cli-label">Command builder</span></div>
           <pre class="cli-command" tabindex="0" aria-label="Generated CLI commands"><code id="cli-command"></code></pre>
           <div class="cli-actions">
             <a class="cli-btn cli-btn-primary" id="cli-instructions" href="${CLI_BASE}/README.md" target="_blank" rel="noopener noreferrer">See full instructions on GitHub <span aria-hidden="true">&nbsp;↗</span></a>
@@ -67,7 +72,7 @@ export function initCliLab() {
       $('#cli-heading').textContent = 'An existing field. A surface to unfold.';
       $('#cli-description').textContent = 'PHerc. Paris 4 (Scroll 1). Geometry and ink use one CT resolution throughout: 9.6 µm. Stream the published field, extract the W = −60 candidate surface, then flatten the mesh and sample the CT.';
       fields += selectMarkup('action', 'Action', [['flatten', 'Extract mesh & flatten'], ['mesh', 'Extract mesh only']], true);
-      facts.push('The field streams from Hugging Face; no field fitting or model inference.', 'One scale: 9.6 µm. The scan is a multiscale pyramid (2.4, 4.8, 9.6 µm…); the path ending in /2 is its 9.6 µm level, and --level 0 means use it as given. ink-sdk uses the same level.', 'The field’s 307.2 µm grid (32 × 9.6 µm) is a solver setting, not a second CT scale. It is coarse: mesh coordinates are in µm, but their detail is limited by that grid. LSCM flattens each connected surface component (--scope sheet; Linux).');
+      facts.push('The field streams from Hugging Face; no field fitting or model inference.', 'One scale: 9.6 µm. The scan is a multiscale pyramid (2.4, 4.8, 9.6 µm…); the path ending in /2 is its 9.6 µm level, and --level 0 means use it as given. ink-sdk uses the same level.', 'The field’s 307.2 µm grid (32 × 9.6 µm) is a solver setting, not a second CT scale. It is coarse: mesh coordinates are in µm, but their detail is limited by that grid.', 'The export uses the CLI’s default sheet route: each connected piece of the surface becomes one map, seeded by LSCM and relaxed by SLIM (Flatboi, bundled in the image; Linux x86-64). --pitch-um 9.6 samples the flat image at the CT scale; --workers 4 prepares pieces in parallel without changing the result. --flattening-solver, --scope and --flattening-method select older, experimental routes.', 'The 1.x timings no longer apply: 2.0 flattens with a different route and has not been re-timed on this surface. If the export stops, rerun the same command with --resume; changed settings need a new output folder. A level that reaches its 12-hour limit pauses with exit code 4; add --resume --extra-surface-seconds N to give it N more seconds.', 'Every export writes each connected piece as TIFXYZ (x, y and z images plus meta.json) in the CT voxel frame, the format ink-sdk reads, under exports/paris4-W-60/level-0000/component-*/tifxyz. Version 2.0 always does this; the --export-tifxyz flag from 1.x is gone.', 'To run both steps in one command, add --then-flatten exports/paris4-W-60 --flatten-cli-config FILE to prepared mesh, with the export settings in FILE by flag name (source, voxel_um, level, pitch_um). The flattening still runs as its own step, with its own receipts, and only once the mesh is ready.');
     }
     $('#cli-fields').innerHTML = fields;
     $('#cli-fields').hidden = !fields;
