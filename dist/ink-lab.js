@@ -1,4 +1,4 @@
-import {INK_WIDTH as W,INK_HEIGHT as H,makeFragment,paintMask,collectLabels,exampleMask,InkNetwork,random} from './ink-model.js?v=20261130-ink02';
+import {INK_WIDTH as W,INK_HEIGHT as H,makeFragment,paintMask,collectLabels,exampleMask,InkNetwork,random} from './ink-model.js?v=20261130-cmd02';
 // Canvas text in CSS pixels, kept between 13 and 16 px whatever the canvas size.
 // object-fit: contain scales by the smaller of the two ratios.
 const minFont=(c,px)=>{const r=c.canvas.getBoundingClientRect(),m=c.getTransform();if(!r.width||!r.height)return px;const k=Math.hypot(m.a,m.b)*Math.min(r.width/c.canvas.width,r.height/c.canvas.height);return k>0?Math.max(13,Math.min(16,px*k))/k:px;};

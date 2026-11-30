@@ -650,6 +650,16 @@
 .command-workbench .cli-configs > div {display:flex;flex-wrap:wrap;gap:.5rem 1.25rem}
 .command-workbench .cli-configs a {display:inline-flex;align-items:center;min-height:2.75rem;color:#d3f87a;text-decoration:underline;text-underline-offset:.25em}
 @media(max-width:40rem) {.command-workbench {padding:1rem}}
+/* Command colouring (highlight.js): plain text stays light, each kind of word gets one hue. */
+.command-workbench .cli-command {color:#e4e9dc;font-size:1rem;line-height:1.85}
+.command-workbench .cli-command .tok-comment {color:#8a9886;font-style:italic}
+.command-workbench .cli-command .tok-cmd {color:#d3f87a;font-weight:700}
+.command-workbench .cli-command .tok-sub {color:#d3f87a}
+.command-workbench .cli-command .tok-flag {color:#8fc8ff}
+.command-workbench .cli-command .tok-num {color:#f5bd7a}
+.command-workbench .cli-command .tok-path {color:#c3e6b8}
+.command-workbench .cli-command .tok-str {color:#e7c9ff}
+.command-workbench .cli-command .tok-cont {color:#5d6a58}
 
 /* ==== ink-lab.css ==== */
 .ink-lab {margin:0 0 3rem;border:1px solid #465239;background:#111810;min-width:0;container:ink / inline-size;scroll-margin-top:0}
