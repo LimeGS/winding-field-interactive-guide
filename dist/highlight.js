@@ -28,18 +28,22 @@ function line(text, continued) {
     sub = false;
     if (word.startsWith('--')) out += span('flag', word);
     else if (/^-?\d+(?:\.\d+)?$/.test(word)) out += span('num', word);
-    else if (/[/:]/.test(word)) out += span('path', word);
+    // A long path may wrap after a slash (<wbr> adds no text).
+    else if (/[/:]/.test(word)) out += `<span class="tok-path">${escape(word).replace(/\//g, '/<wbr>')}</span>`;
     else out += escape(word);
   }
   return out;
 }
 
-/** HTML for a shell command: comments, commands, subcommands, flags, numbers and paths. */
+/** HTML for a shell command: comments, commands, subcommands, flags, numbers and paths.
+ * Each line is its own <span class="ln">, so a line too long for the box wraps with a
+ * hanging indent; the newlines stay in the text. */
 export function highlightShell(command) {
   let continued = false;
-  return command.split('\n').map(text => {
+  const lines = command.split('\n');
+  return lines.map((text, i) => {
     const html = line(text, continued);
     continued = /\\$/.test(text);
-    return html;
-  }).join('\n');
+    return `<span class="ln">${html}${i < lines.length - 1 ? '\n' : ''}</span>`;
+  }).join('');
 }
