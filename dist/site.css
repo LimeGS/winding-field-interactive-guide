@@ -2024,3 +2024,11 @@ html{overflow-anchor:none}
 
 .command-workbench .cli-fact.cli-warning{color:#f3d9a4;border-left:3px solid #e8a23a;padding-left:.625rem}
 .command-workbench .cli-fact.cli-warning::before{content:'!';color:#e8a23a;font-weight:700}
+/* Experiment 02: room for the false-clue note and the result cards. */
+.page .solver-controls>.eyebrow{display:none}
+.page .solver-controls h3{display:none}
+.page .solver-controls .range-control{margin:.5rem 0}
+.page .solver-controls .control-description{display:block;font-size:.875rem;line-height:1.5;margin:.25rem 0 0;color:var(--muted)}
+.page .solver-status{min-height:0;font-size:.9375rem;line-height:1.55;margin-top:.75rem}
+.page .solver-controls .lab-stat small{display:block;font-size:.75rem;line-height:1.4;color:var(--faint);margin-top:.25rem}
+@media (max-height:860px){.page .solver-controls .lab-stat small:not(#solver-residual-note){display:none}}

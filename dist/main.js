@@ -1,10 +1,10 @@
-import { startI18n, t } from './i18n.js?v=20261130-field01';
-import { initSdkWorkbench } from './sdk-workbench.js?v=20261130-field01';
-import { initCliLab } from './cli-lab.js?v=20261130-field01';
-import { initColdOpen } from './cold-open.js?v=20261130-field01';
-import { initPager } from './pager.js?v=20261130-field01';
-import { windingColor, windingGradient } from './winding-colors.js?v=20261130-field01';
-import * as heroScene from './hero-render.js?v=20261130-field01';
+import { startI18n, t } from './i18n.js?v=20261130-solver01';
+import { initSdkWorkbench } from './sdk-workbench.js?v=20261130-solver01';
+import { initCliLab } from './cli-lab.js?v=20261130-solver01';
+import { initColdOpen } from './cold-open.js?v=20261130-solver01';
+import { initPager } from './pager.js?v=20261130-solver01';
+import { windingColor, windingGradient } from './winding-colors.js?v=20261130-solver01';
+import * as heroScene from './hero-render.js?v=20261130-solver01';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -107,7 +107,7 @@ const heroCanvas = $('#hero-canvas');
 function heroRenderer(canvas){
   if('transferControlToOffscreen' in canvas&&typeof Worker!=='undefined'){
     try{
-      const worker=new Worker(new URL('./hero-worker.js?v=20261130-field01',import.meta.url),{type:'module'});
+      const worker=new Worker(new URL('./hero-worker.js?v=20261130-solver01',import.meta.url),{type:'module'});
       const offscreen=canvas.transferControlToOffscreen();
       worker.postMessage({type:'init',canvas:offscreen},[offscreen]);
       let size=null;
@@ -185,15 +185,15 @@ function pipelineSVG(mode){
 }
 $$('[data-pipe-graphic]').forEach(el=>{el.innerHTML=pipelineSVG(el.dataset.pipeGraphic);});
 
-whenNear(document.getElementById('clues-lab'),()=>import('./clues-lab.js?v=20261130-field01').then(m=>m.initCluesLab()));
+whenNear(document.getElementById('clues-lab'),()=>import('./clues-lab.js?v=20261130-solver01').then(m=>m.initCluesLab()));
 initColdOpen();
-whenNear(document.getElementById('field-lab'),()=>Promise.all([import('./field-lab.js?v=20261130-field01'),import('./compact-labs.js?v=20261130-field01')]).then(([field,compact])=>{field.initFieldLab();compact.compactField();}));
+whenNear(document.getElementById('field-lab'),()=>Promise.all([import('./field-lab.js?v=20261130-solver01'),import('./compact-labs.js?v=20261130-solver01')]).then(([field,compact])=>{field.initFieldLab();compact.compactField();}));
 initCliLab();
 // The "five knobs" notebook link sits in the command builder's form column.
 {const knobs=document.querySelector('#p-code-2 .page-body > details.deep-dive'),configs=document.querySelector('#cli-lab .cli-configs');if(knobs&&configs)configs.after(knobs);}
 initSdkWorkbench();
-whenNear(document.getElementById('ink-lab'),()=>Promise.all([import('./ink-lab.js?v=20261130-field01'),import('./compact-labs.js?v=20261130-field01')]).then(([ink,compact])=>{ink.initInkLab();compact.compactInk();}));
-whenNear(document.getElementById('ink-primer'),()=>import('./ink-primer.js?v=20261130-field01').then(m=>m.initInkPrimer()));
+whenNear(document.getElementById('ink-lab'),()=>Promise.all([import('./ink-lab.js?v=20261130-solver01'),import('./compact-labs.js?v=20261130-solver01')]).then(([ink,compact])=>{ink.initInkLab();compact.compactInk();}));
+whenNear(document.getElementById('ink-primer'),()=>import('./ink-primer.js?v=20261130-solver01').then(m=>m.initInkPrimer()));
 
 // Real numerical computation on a tiny synthetic graph. The full Python core is not loaded.
 const NX=12,NY=6,N=NX*NY;
@@ -243,20 +243,29 @@ function solverMetrics(){
   for(let row=0;row<NY;row++)for(let col=0;col<NX-1;col++){const a=row*NX+col,d=solverState.phi[a+1]-solverState.phi[a];total+=d*d;count++;}
   return {drift:Math.sqrt(total/count)};
 }
+// A sample is on the wrong layer when its W rounds to another row (row k should be W = k).
+const onWrongLayer=i=>Math.abs(solverState.phi[i]-Math.floor(i/NX))>=.5;
+function wrongCount(){let n=0;for(let i=0;i<N;i++)if(onWrongLayer(i))n++;return n;}
 function renderSolverStats(){
-  const {iteration,residual}=solverState;
-  $('#solver-iteration').textContent=String(iteration);
-  $('#solver-residual').textContent=residual.toExponential(2);
-  $('#solver-drift').textContent=solverMetrics().drift.toFixed(3);
+  const {iteration,residual,done,converged}=solverState,bad='#ffb38f',good='#d4efb4';
+  const verdict=$('#solver-verdict'),wrong=$('#solver-wrong'),drift=solverMetrics().drift;
+  verdict.textContent=done?(converged?'Converged':'Stopped'):iteration?'Solving':'Not run';
+  verdict.style.color=done?(converged?good:bad):'';
+  $('#solver-residual-note').textContent=iteration?`Residual ${residual.toExponential(1)} at step ${iteration}`:'Residual after each step';
+  const count=done?wrongCount():null;
+  wrong.textContent=count===null?'—':`${count} / ${N}`;
+  wrong.style.color=count===null?'':count?bad:good;
+  $('#solver-drift').textContent=drift.toFixed(3);
   solverValueCells.forEach((cell,i)=>{
     cell.textContent=formatSolverValue(solverState.phi[i]);
     cell.classList.toggle('is-conflict',solverState.bad&&(i===1*NX+5||i===4*NX+7));
   });
 }
 function finishSolve(){
-  solverState.done=true;solverRunning=false;
+  solverState.done=true;solverState.converged=true;solverRunning=false;
   $('#solver-run').innerHTML='Run again <span>↻</span>';$('#solver-step').disabled=true;
-  $('#solver-status').textContent=solverState.bad?'Converged with the wrong relationship. A small residual says the equations are solved, not that the geometry is correct. Compare the distorted field with a clean run.':'Converged. The equations are solved to the chosen tolerance. Compare along-row drift, then inject a wrong relationship and run again.';
+  const wrong=wrongCount();
+  $('#solver-status').textContent=!wrong?(solverState.bad?'Converged, and every sample is still on its own layer: the fibres held. Try a higher clue error.':'Converged, and every sample is on its own layer. Now switch on the false clue and run again.'):solverState.bad?`Converged, yet ${wrong} samples are on the wrong layer: the solver cannot tell the false clue from the true ones.`:`Converged, yet ${wrong} samples are on the wrong layer: the clues are too inexact. Raise the fibre trust.`;
   window.dispatchEvent(new CustomEvent('lab-progress',{detail:'solver'}));
 }
 function pcgStep(){
@@ -307,7 +316,7 @@ function drawSolver(ctx,w,h,rem=16){
     if(type==='bad')ctx.setLineDash([rem*.3125,rem*.25]);ctx.stroke();ctx.setLineDash([]);
   }
   for(let i=0;i<N;i++){
-    const p=nodePosition(Math.floor(i/NX),i%NX,w,h,rem),v=solverState.phi[i],bad=badNodes.has(i);
+    const p=nodePosition(Math.floor(i/NX),i%NX,w,h,rem),v=solverState.phi[i],bad=badNodes.has(i),off=solverState.done&&onWrongLayer(i);
     ctx.beginPath();ctx.arc(...p,nodeRadius,0,tau);ctx.fillStyle=fieldColor(v);ctx.fill();
     if(i===0||bad){ctx.beginPath();ctx.arc(...p,nodeRadius+rem*.24,0,tau);ctx.strokeStyle=bad?'#ff9374':'#ede9db';ctx.lineWidth=rem*.1;ctx.stroke();}
     const label=formatSolverValue(v),labelWidth=ctx.measureText(label).width+rem*.625;
@@ -315,11 +324,12 @@ function drawSolver(ctx,w,h,rem=16){
     ctx.beginPath();ctx.roundRect(labelX,labelY,labelWidth,labelHeight,rem*.3);
     ctx.fillStyle=bad?'#321c16':'#0a150e';ctx.fill();
     ctx.strokeStyle=bad?'#ff9374':i===0?'#ede9db':fieldColor(v,.65);ctx.lineWidth=rem*.0625;ctx.stroke();
-    ctx.fillStyle=bad?'#ffc4ad':'#e9f0e2';ctx.fillText(label,p[0],labelY+labelHeight/2+rem*.03);
+    if(off&&!bad){ctx.strokeStyle='#ffb38f';ctx.stroke();}
+    ctx.fillStyle=bad?'#ffc4ad':off?'#ffb38f':'#e9f0e2';ctx.fillText(label,p[0],labelY+labelHeight/2+rem*.03);
   }
 }
 makeSystem();const solverCanvas=responsiveCanvas($('#solver-canvas'),drawSolver);renderSolverStats();
-function resetSolver(){solverGeneration++;solverRunning=false;makeSystem();renderSolverStats();solverCanvas.draw();$('#solver-step').disabled=false;$('#solver-run').innerHTML='Run the solver <span>▶</span>';$('#solver-status').textContent='Ready. The field starts at zero. Run or step through the fit.';}
+function resetSolver(){solverGeneration++;solverRunning=false;makeSystem();renderSolverStats();solverCanvas.draw();$('#solver-step').disabled=false;$('#solver-run').innerHTML='Run the solver <span>▶</span>';$('#solver-status').textContent='Ready. Every sample starts at W = 0. Press Run.';}
 function runSolver(){
   if(solverRunning){solverRunning=false;solverGeneration++;$('#solver-run').innerHTML='Continue <span>▶</span>';$('#solver-status').textContent='Paused. The current field and numerical state are preserved.';return;}
   if(solverState.done)resetSolver();
@@ -328,7 +338,7 @@ function runSolver(){
   tick();
 }
 $('#solver-run').addEventListener('click',runSolver);
-$('#solver-step').addEventListener('click',()=>{if(solverRunning){solverGeneration++;solverRunning=false;$('#solver-run').innerHTML='Continue <span>▶</span>';}pcgStep();renderSolverStats();solverCanvas.draw();if(!solverState.done)$('#solver-status').textContent=`Iteration ${solverState.iteration}. The field is being updated to reconcile the weighted constraints.`;});
+$('#solver-step').addEventListener('click',()=>{if(solverRunning){solverGeneration++;solverRunning=false;$('#solver-run').innerHTML='Continue <span>▶</span>';}pcgStep();renderSolverStats();solverCanvas.draw();if(!solverState.done)$('#solver-status').textContent=`Step ${solverState.iteration}. Each step brings the values closer to agreeing with the clues.`;});
 $('#solver-reset').addEventListener('click',resetSolver);
 ['solver-weight','solver-noise','solver-bad'].forEach(id=>document.getElementById(id).addEventListener('input',resetSolver));
 
