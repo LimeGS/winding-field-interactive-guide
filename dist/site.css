@@ -2064,3 +2064,11 @@ html{overflow-anchor:none}
   #p-ink-4 #ink-experiment>.section-heading{display:none!important}
   .page #p-ink-4 #ink-lab,#p-ink-4.page #ink-lab{height:clamp(27rem,calc(var(--page-h) - 5rem),52rem)}
 }
+
+/* Experiment 01: instruction, slider, then buttons, kept together at every screen size
+   (large screens used to spread them to the full panel height). */
+#field #field-lab .field-console{justify-content:center;gap:12px}
+#field #field-lab .field-console .field-range-grid{margin-top:2px}
+#field #field-lab .field-console .field-metric-grid{margin-top:6px}
+/* Experiment 04: the current stage is shown by its underline; no extra focus box around it. */
+#ink-lab .ink-lab-steps button[aria-current=step]:focus,#ink-lab .ink-lab-steps button[aria-current=step]:focus-visible{outline:none;box-shadow:none}
