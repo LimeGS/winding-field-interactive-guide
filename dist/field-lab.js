@@ -1,4 +1,4 @@
-import { windingColor } from './winding-colors.js?v=20261130-cmd06';
+import { windingColor } from './winding-colors.js?v=20261130-cmd07';
 
 /**
  * Synthetic local-coordinate lesson. This is an analytic teaching model, not
