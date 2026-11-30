@@ -1,5 +1,5 @@
-import { highlightShell } from './highlight.js?v=20261130-cmd01';
-import { CT_VOLUMES, CT_SCAN } from './cli-lab.js?v=20261130-cmd01';
+import { highlightShell } from './highlight.js?v=20261130-cmd02';
+import { CT_VOLUMES, CT_SCAN } from './cli-lab.js?v=20261130-cmd02';
 // The official release image: GPU (CUDA) by default; the same tag with -cpu runs without a GPU.
 export const SDK_VERSION = '0.1.1';
 export const SDK_IMAGE = `ghcr.io/limegs/ink-sdk:${SDK_VERSION}`;

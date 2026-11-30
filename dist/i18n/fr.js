@@ -993,4 +993,13 @@ export default {
 "The result is the field in runs/paris4-center, with its receipt in FIELD.json. If the run stops, wf resume runs/paris4-center continues it with the same settings.": "Le résultat est le champ dans runs/paris4-center, avec son reçu dans FIELD.json. Si le run s’arrête, wf resume runs/paris4-center le poursuit avec les mêmes réglages.",
 "Build a field for part of a scroll, or extract and flatten a surface from a published one, then compare ink models on a rendered surface volume with ink-sdk below.": "Construisez un champ pour une partie d’un rouleau, ou extrayez et aplatissez une surface à partir d’un champ publié, puis comparez des modèles d’encre sur un volume de surface rendu avec ink-sdk ci-dessous.",
 "A builder for the real commands that build a field for PHerc. Paris 4, or flatten its published field. Nothing runs in your browser.": "Un générateur pour les vraies commandes qui construisent un champ pour PHerc. Paris 4, ou aplatissent son champ publié. Rien ne s’exécute dans votre navigateur.",
+"Progress": "Progression",
+"The CT is read at 17 depths through the surface the segmentation found. The middle slice is that surface; one side goes into the sheet, the other toward the next wrap, often pressed close. Ink lies on the surface, so it shows near the middle slices, and one flat image can miss it.": "Le CT est lu à 17 profondeurs à travers la surface trouvée par la segmentation. La coupe centrale est cette surface ; d’un côté on entre dans la feuille, de l’autre on va vers le tour suivant, souvent plaqué contre elle. L’encre se trouve sur la surface : elle apparaît donc près des coupes centrales, et une seule image plane peut la manquer.",
+"next wrap, pressed close": "tour suivant, plaqué",
+"gap": "espace",
+"ink on the surface": "encre sur la surface",
+"this sheet": "cette feuille",
+"The stack is centred on the surface, so the ink shows near the middle slices.": "La pile est centrée sur la surface : l’encre apparaît donc près des coupes centrales.",
+"AUC · YOUR LABELS": "AUC · VOS ÉTIQUETTES",
+"Area under the ROC curve on your labelled pixels: 0.5 is chance, 1 means every ink pixel scores above every background pixel.": "Aire sous la courbe ROC sur vos pixels étiquetés : 0,5 correspond au hasard ; 1 signifie que chaque pixel d’encre obtient un score supérieur à chaque pixel de fond.",
 };

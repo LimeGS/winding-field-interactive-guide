@@ -1,9 +1,9 @@
-import {makeFragment} from './ink-model.js?v=20261130-cmd01';
-import {t} from './i18n.js?v=20261130-cmd01';
+import {makeFragment} from './ink-model.js?v=20261130-cmd02';
+import {t} from './i18n.js?v=20261130-cmd02';
 
 const lessons = [
   ['01 / THE INPUT','Keep the depth. Follow the surface.',
-   'The CT is read at 17 depths across the papyrus surface, from just above it to just below it. That stack is the surface volume. Ink sits in a thin band near the middle, so one flat image can miss it.',
+   'The CT is read at 17 depths through the surface the segmentation found. The middle slice is that surface; one side goes into the sheet, the other toward the next wrap, often pressed close. Ink lies on the surface, so it shows near the middle slices, and one flat image can miss it.',
    'Move the slider through the 17 slices and watch where the letters appear. The surface tells the model where to look; it does not say where the ink is.'],
   ['02 / THE SUPERVISION','Unlabelled is an unanswered question.',
    'An ink label tells the model what to predict. A separate supervision mask tells the loss where that label is trusted. Inside it, both ink and clean background teach the detector. Outside it, pixels are ignored.',
@@ -24,10 +24,12 @@ export function primerPixels(fragment,{depth=8,view='ct',cutoff=.3}={}) {
     if(fragment.valid[i]) {
       const x=i%fragment.w*216/fragment.w,y=Math.floor(i/fragment.w)*144/fragment.h;
       const trusted=x>24&&x<103&&y>35&&y<105;
-      // Schematic depth profile: papyrus fills slices 4–14 and fades to near-empty outside them
-      // (slices 1–2 and 16–17); ink shows only in a narrow band around the middle slice.
-      const sheet=Math.exp(-(((depth-8)/5)**4)),inkBand=Math.exp(-(((depth-8)/1.6)**2));
-      const ct=Math.min(1,.08+(fragment.slices[0][i]-.08)*(.08+.92*sheet)+fragment.truth[i]*.3*inkBand);
+      // Schematic depth profile. The stack is centred on the segmented surface (slice 9 of 17).
+      // This sheet fills slices 9–16, the ink lies on its surface (slices 8–10), slices 4–8 cross
+      // the gap, and slices 1–3 reach the next wrap pressed close, which carries no ink here.
+      const sheet=1/(1+Math.exp(-(depth-7.5)*2.5))/(1+Math.exp((depth-15.5)*2.5)),next=.7/(1+Math.exp((depth-2.5)*2.5));
+      const inkBand=Math.exp(-((depth-8)**2));
+      const ct=Math.min(1,.08+(fragment.slices[0][i]-.08)*Math.max(sheet,next)+fragment.truth[i]*.35*inkBand);
       const truth=fragment.truth[i];
       const score=Math.max(0,Math.min(1,.08+truth*.76+.05*Math.sin(x*.7+y*.3)+.58*Math.exp(-((x-163)**2+(y-111)**2)/55)));
       color=[ct*225,ct*230,ct*224];
@@ -76,18 +78,20 @@ export function initInkPrimer() {
       // Left: the stack seen from the side, one line per slice. Right: the chosen slice.
       text('SIDE VIEW · 17 SLICES',x,32,13,'#d3f87a');text('THE CHOSEN SLICE',right,32,13,'#d3f87a');
       const row=ph/16,yOf=k=>top+k*row;
-      ctx.fillStyle='#3a3427';ctx.fillRect(x,yOf(3)-row/2,pw,row*11);
-      ctx.fillStyle='rgba(255,145,121,.28)';ctx.fillRect(x,yOf(6)-row/2,pw,row*5);
+      // Next wrap at the top, a gap, then this sheet from the surface (the middle slice) down.
+      ctx.fillStyle='#2e2a21';ctx.fillRect(x,yOf(0)-row/2,pw,row*3);
+      ctx.fillStyle='#3a3427';ctx.fillRect(x,yOf(8),pw,row*7.5);
+      ctx.fillStyle='rgba(255,145,121,.55)';ctx.fillRect(x,yOf(8)-row*.45,pw,row*.9);
       for(let k=0;k<17;k++){const on=k===depth;ctx.strokeStyle=on?'#d3f87a':'#56634f';ctx.lineWidth=on?3:1;ctx.beginPath();ctx.moveTo(x,yOf(k));ctx.lineTo(x+pw,yOf(k));ctx.stroke();}
       // Labels sit on a dark chip at the right edge, so the slice lines never cross the words.
       const chip=(label,k,color)=>{ctx.font='12px system-ui,sans-serif';text('',0,0,12);const size=parseFloat(ctx.font),tw=ctx.measureText(label).width,cx=x+pw-tw-14,cy=yOf(k);
         ctx.fillStyle='#0b100d';ctx.fillRect(cx-6,cy-size*.75,tw+12,size*1.5);text(label,cx,cy+size*.35,12,color);};
-      chip('above the papyrus',1,'#bac6b6');chip('papyrus',4,'#d8c9a8');chip('ink band',8,'#ff9179');chip('below the papyrus',15,'#bac6b6');
+      chip('next wrap, pressed close',1,'#bac6b6');chip('gap',5,'#bac6b6');chip('ink on the surface',8,'#ff9179');chip('this sheet',12,'#d8c9a8');
       image('ct',right,top,pw,ph);
-      const visible=Math.abs(depth-8)<=2;
+      const visible=Math.abs(depth-8)<=1;
       text(`Slice ${depth+1} / 17`,right,top+ph+28,13,'#e9ecde');
       text(visible?'Ink visible at this depth':'No ink at this depth',right+(narrow?0:110),top+ph+28,13,visible?'#ff9179':'#bac6b6');
-      text('Ink sits in a thin band near the middle slices.',x,h-25,narrow?12:13);
+      text('The stack is centred on the surface, so the ink shows near the middle slices.',x,h-25,narrow?12:13);
     } else if(step===1) {
       text('INK LABELS',x,32,13,'#ff9179');text('SUPERVISION MASK',right,32,13,'#d3f87a');
       image('labels',x,top,pw,ph);image(mask?'mask':'ct',right,top,pw,ph);
