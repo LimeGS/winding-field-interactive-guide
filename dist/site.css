@@ -2179,3 +2179,28 @@ html{overflow-anchor:none}
 }
 /* Phones scroll through a page, so the unwrap illustration need not shrink to fit one screen. */
 @media (max-width:50rem){.page .unwrap-lab canvas{height:clamp(17rem,70vw,22rem)}}
+/* Phones: the solver chart gets taller rows (the lines between the numbers stay visible),
+   and the parts around it sit closer, so chart, knobs and Run fit on fewer screens. */
+@media (max-width:50rem){
+  html .page .solver-visual .solver-chart-scroll canvas#solver-canvas{height:clamp(18rem,75vw,22rem)}
+  .page #solver-experiment .canvas-heading{padding:.625rem 1rem .25rem;flex-wrap:wrap;gap:.25rem .75rem}
+  .page #solver-experiment .solver-values-help{padding:0 1rem .5rem;margin:0}
+  .page #solver-experiment .solver-legend{display:grid;grid-template-columns:1fr;gap:.125rem;padding:.5rem 1rem .75rem}
+  .page #solver-experiment .solver-controls{padding:.75rem 1rem 1rem}
+  .page #solver-experiment .solver-controls .range-control{margin:.125rem 0}
+  .page #solver-experiment .solver-controls .range-control>span{margin-bottom:0}
+  .page #solver-experiment .solver-controls .control-description{margin-top:.25rem}
+  .page #solver-experiment .solver-actions{margin-top:.625rem}
+}
+/* Phones: each step's control (slider, mask, switch) sits right under the figure it moves. */
+@media (max-width:50rem){
+  .page .primer-panel{display:flex;flex-direction:column;align-items:stretch}
+  .page .primer-copy{display:contents}
+  .page .primer-copy>*{order:2}
+  .page .primer-visual{order:0}
+  .page .primer-copy>.primer-controls{order:1;border-top:0;padding-top:0;margin:-.25rem 0 .25rem}
+  .page .primer-copy>.primer-controls[hidden]{display:none}
+  .page .primer-copy>#primer-kicker{border-top:1px solid #35432f;padding-top:1rem}
+  .page .primer-copy h3{margin:0}
+  .page .primer-copy p{margin:0}
+}

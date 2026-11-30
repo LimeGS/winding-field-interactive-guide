@@ -1,4 +1,4 @@
-import {INK_WIDTH as W,INK_HEIGHT as H,makeFragment,paintMask,collectLabels,exampleMask,InkNetwork,random} from './ink-model.js?v=20261130-cmd09';
+import {INK_WIDTH as W,INK_HEIGHT as H,makeFragment,paintMask,collectLabels,exampleMask,InkNetwork,random} from './ink-model.js?v=20261130-cmd10';
 // Canvas text in CSS pixels, kept between 13 and 16 px whatever the canvas size.
 // object-fit: contain scales by the smaller of the two ratios.
 const minFont=(c,px)=>{const r=c.canvas.getBoundingClientRect(),m=c.getTransform();if(!r.width||!r.height)return px;const k=Math.hypot(m.a,m.b)*Math.min(r.width/c.canvas.width,r.height/c.canvas.height);return k>0?Math.max(13,Math.min(16,px*k))/k:px;};
@@ -200,7 +200,7 @@ export function initInkLab() {
   function drawTest(){const kind=resultView;draw($('#ink-test-input'),test,'ct');const c=$('#ink-test-input').getContext('2d');if(!scanComplete){c.strokeStyle='#f3916c';c.lineWidth=2;c.strokeRect(0,Math.min(H-10,scanRows)*6,1296,60);}
     draw($('#ink-test-output'),test,kind==='reference'?'reference':'prediction',{prediction:kind==='initial'?initialPrediction:prediction,rows:scanRows});
   }
-  function beginTest(){if(!trained)return;prediction=model.predict(test);initialPrediction=initialModel.predict(test);scanRows=0;scanComplete=false;setStage(2);setView('learned');scanRunning=!motion.matches;scanTick=performance.now();scanUI();drawTest();status(motion.matches?'Ready to scan. Press Start scan when you choose.':'Scanning fragment B, about 10 seconds. The weights stay fixed: no learning happens here.');schedule();}
+  function beginTest(){if(!trained)return;prediction=model.predict(test);initialPrediction=initialModel.predict(test);scanRows=0;scanComplete=false;setStage(2);setView('learned');scanRunning=true;scanTick=performance.now();scanUI();drawTest();status(motion.matches?'Ready to scan. Press Start scan when you choose.':'Scanning fragment B, about 10 seconds. The weights stay fixed: no learning happens here.');schedule();}
   $('#ink-test').addEventListener('click',beginTest);$('#ink-replay').addEventListener('click',beginTest);
   $('#ink-scan-play').addEventListener('click',()=>{scanRunning=!scanRunning;scanTick=performance.now();scanUI();status(scanRunning?'Scanning fragment B…':'Scan paused');schedule();});
   function setView(kind){
