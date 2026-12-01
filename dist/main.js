@@ -285,9 +285,10 @@ function pcgStep(){
   for(let i=1;i<N;i++)s.p[i]=s.z[i]+beta*s.p[i];s.p[0]=0;s.rz=next;
 }
 function nodePosition(row,col,w,h,rem=16,compact=false){
-  const padding=rem*(compact?1.4:2.25),top=rem*4,bottom=rem*1.75;
-  const x=padding+col/(NX-1)*(w-padding*2);
-  const wave=Math.sin(col/(NX-1)*tau)*rem*.875+Math.sin(col*.8+row*.05)*rem*.4375;
+  // Compact: each number sits on its sample (no dot above it), so rows can pack close.
+  const padding=rem*(compact?1.6:2.25),top=rem*(compact?1.75:4),bottom=rem*(compact?1.75:1.75);
+  const x=padding+col/(NX-1)*(w-padding*2),amp=compact?.45:1;
+  const wave=(Math.sin(col/(NX-1)*tau)*rem*.875+Math.sin(col*.8+row*.05)*rem*.4375)*amp;
   return [x,top+row/(NY-1)*(h-top-bottom)+wave];
 }
 const fieldColor=windingColor;
@@ -311,13 +312,15 @@ function drawSolver(ctx,w,h,rem0=16){
   }
   for(let i=0;i<N;i++){
     const p=nodePosition(Math.floor(i/NX),i%NX,w,h,rem,compact),v=solverState.phi[i],bad=badNodes.has(i),off=solverState.done&&onWrongLayer(i);
-    ctx.beginPath();ctx.arc(...p,nodeRadius,0,tau);ctx.fillStyle=fieldColor(v);ctx.fill();
-    if(i===0||bad){ctx.beginPath();ctx.arc(...p,nodeRadius+rem*.24,0,tau);ctx.strokeStyle=bad?'#ff9374':'#ede9db';ctx.lineWidth=rem*.1;ctx.stroke();}
+    if(!compact){
+      ctx.beginPath();ctx.arc(...p,nodeRadius,0,tau);ctx.fillStyle=fieldColor(v);ctx.fill();
+      if(i===0||bad){ctx.beginPath();ctx.arc(...p,nodeRadius+rem*.24,0,tau);ctx.strokeStyle=bad?'#ff9374':'#ede9db';ctx.lineWidth=rem*.1;ctx.stroke();}
+    }
     const label=formatSolverValue(v,digits),labelWidth=ctx.measureText(label).width+rem*(compact?.5:.625);
-    const labelX=p[0]-labelWidth/2,labelY=p[1]-nodeRadius-rem*.45-labelHeight;
+    const labelX=p[0]-labelWidth/2,labelY=compact?p[1]-labelHeight/2:p[1]-nodeRadius-rem*.45-labelHeight;
     ctx.beginPath();ctx.roundRect(labelX,labelY,labelWidth,labelHeight,rem*.3);
     ctx.fillStyle=bad?'#321c16':'#0a150e';ctx.fill();
-    ctx.strokeStyle=bad?'#ff9374':i===0?'#ede9db':fieldColor(v,.65);ctx.lineWidth=rem*.0625;ctx.stroke();
+    ctx.strokeStyle=bad?'#ff9374':i===0?'#ede9db':fieldColor(v,compact?.9:.65);ctx.lineWidth=rem*(compact&&(i===0||bad)?.16:compact?.09:.0625);ctx.stroke();
     if(off&&!bad){ctx.strokeStyle='#ffb38f';ctx.stroke();}
     ctx.fillStyle=bad?'#ffc4ad':off?'#ffb38f':'#e9f0e2';ctx.fillText(label,p[0],labelY+labelHeight/2+rem*.03);
   }
