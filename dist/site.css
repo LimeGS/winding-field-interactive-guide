@@ -2204,26 +2204,32 @@ html{overflow-anchor:none}
   .page .primer-copy h3{margin:0}
   .page .primer-copy p{margin:0}
 }
-/* Phones: the whole solver toy (rows, legend, both sliders, the switch and Run) fits in
-   one screen above the page bar. The chart takes the height the controls leave, within
-   bounds, and the controls drop to one line each. */
+/* Phones: the whole solver toy (rows, sliders, switch, Run and the result line) fits in
+   one screen above the page bar, even with a browser's toolbars showing. Parts the page
+   intro already explains are dropped: the canvas title, the help line, the colour-scale
+   and fixed-sample legend items and the false-clue sentence. The chart takes the height
+   the controls leave, within bounds. */
 @media (max-width:50rem){
-  html .page .solver-visual .solver-chart-scroll canvas#solver-canvas{height:clamp(10rem,calc(var(--page-h) - 26rem),18rem)}
-  .page #solver-experiment .canvas-heading{flex-wrap:nowrap;align-items:center;justify-content:space-between;padding:.5rem 1rem .25rem;font-size:.75rem;line-height:1.4}
-  .page #solver-experiment .canvas-heading>.mono{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .page #solver-experiment .canvas-heading .small-badge{font-size:.75rem;padding:.0625rem .375rem;white-space:nowrap}
-  .page #solver-experiment .solver-values-help{font-size:.875rem;line-height:1.45;padding:0 1rem .25rem}
-  .page #solver-experiment .solver-legend{display:flex;flex-wrap:wrap;gap:.125rem 1rem;padding:.25rem 1rem .5rem;font-size:.75rem}
-  .page #solver-experiment .solver-legend>*{line-height:1.35}
-  .page #solver-experiment .solver-legend .legend-spectrum{width:1.75rem}
-  .page #solver-experiment .solver-controls{padding:.375rem 1rem .75rem}
-  .page #solver-experiment .solver-controls .range-control{display:grid;grid-template-columns:minmax(0,1fr);margin:0}
-  .page #solver-experiment .solver-controls .range-control>span{font-size:.9375rem;line-height:1.35}
+  html .page .solver-visual .solver-chart-scroll canvas#solver-canvas{height:clamp(9rem,calc(var(--page-h) - 21.5rem),16rem)}
+  .page #solver-experiment .canvas-heading,
+  .page #solver-experiment .solver-values-help,
+  .page #solver-experiment .solver-legend>:nth-child(-n+2),
+  .page #solver-experiment .solver-controls .control-description,
+  .page #solver-experiment .solver-controls .lab-stat small{display:none}
+  .page #solver-experiment .solver-chart-scroll{padding-top:.25rem}
+  .page #solver-experiment .solver-legend{display:flex;flex-wrap:wrap;gap:0 .875rem;padding:0 1rem .25rem;font-size:.6875rem}
+  .page #solver-experiment .solver-legend>*{line-height:1.4}
+  .page #solver-experiment .solver-controls{padding:.25rem 1rem .5rem}
+  .page #solver-experiment .solver-controls .range-control{display:grid;grid-template-columns:minmax(0,11.5rem) minmax(0,1fr);align-items:center;column-gap:.75rem;margin:0}
+  .page #solver-experiment .solver-controls .range-control>span{font-size:.8125rem;line-height:1.25;margin:0;gap:.5rem}
   .page #solver-experiment .solver-controls .range-control>input{height:2.25rem;min-height:2.25rem;margin:0}
-  .page #solver-experiment .solver-controls .toggle-control{min-height:2.5rem;font-size:.9375rem;margin-top:.125rem}
-  .page #solver-experiment .solver-controls .control-description{font-size:.8125rem;line-height:1.4;margin:0}
-  .page #solver-experiment .solver-controls .solver-actions{grid-template-columns:minmax(0,1fr) auto auto;margin-top:.5rem}
-  .page #solver-experiment .solver-controls .solver-actions #solver-run{grid-column:auto;height:2.75rem;min-height:2.75rem;font-size:.9375rem;padding-block:0;padding-inline:.75rem}
-  .page #solver-experiment .solver-controls .solver-actions .button-small{height:2.75rem;min-height:2.75rem;min-width:2.75rem;padding-block:0;padding-inline:.75rem}
-  .page #solver-experiment .solver-controls .solver-status{font-size:.875rem;line-height:1.45;margin-top:.5rem}
+  .page #solver-experiment .solver-controls .toggle-control{min-height:2.25rem;font-size:.875rem;margin:0}
+  .page #solver-experiment .solver-controls .solver-actions{grid-template-columns:minmax(0,1fr) auto auto;margin-top:.25rem}
+  .page #solver-experiment .solver-controls .solver-actions #solver-run{grid-column:auto;height:2.5rem;min-height:2.5rem;font-size:.9375rem;padding-block:0;padding-inline:.75rem}
+  .page #solver-experiment .solver-controls .solver-actions .button-small{height:2.5rem;min-height:2.5rem;min-width:2.5rem;padding-block:0;padding-inline:.75rem}
+  .page #solver-experiment .solver-controls .solver-status{font-size:.8125rem;line-height:1.4;margin-top:.375rem}
+  .page #solver-experiment .solver-controls .lab-stats{grid-template-columns:minmax(0,1fr);gap:0;margin-top:.375rem;padding-top:.25rem}
+  .page #solver-experiment .solver-controls .lab-stat{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;padding:0;border:0}
+  .page #solver-experiment .solver-controls .lab-stat .stat-label{font-size:.6875rem;line-height:1.5;letter-spacing:.04em;max-width:none}
+  .page #solver-experiment .solver-controls .lab-stat .stat-value{font-size:.9375rem;line-height:1.5;margin:0;white-space:nowrap}
 }
