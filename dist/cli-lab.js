@@ -1,6 +1,6 @@
-import { highlightShell } from './highlight.js?v=20261130-cmd10';
+import { highlightShell } from './highlight.js?v=20261130-cli202';
 // The official release image: GPU (CUDA) by default; the same tag with -cpu runs without a GPU.
-export const CLI_VERSION = '2.0.1';
+export const CLI_VERSION = '2.0.2';
 export const CLI_IMAGE = `ghcr.io/limegs/winding-field-cli:${CLI_VERSION}`;
 const CLI_BASE = `https://github.com/LimeGS/winding-field-cli/blob/v${CLI_VERSION}`;
 export const CT_VOLUMES = 's3://vesuvius-challenge-open-data/PHercParis4/volumes';
