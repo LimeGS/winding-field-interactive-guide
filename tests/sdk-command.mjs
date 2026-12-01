@@ -33,9 +33,11 @@ console.log('Passed: pinned image, ink() runs as the reader in this folder, setu
 
 // The handoff must resolve a real exported tile, including paths with spaces.
 // 2.0 exports one TIFXYZ per connected piece: level-0000/component-*/tifxyz.
-const tile='exports/paris4-W-60/level-0000/component 000000000000/tifxyz';
+const tile='exports/paris4-W-60/level-0000/component-000000000001 main/tifxyz';
 const CT='s3://vesuvius-challenge-open-data/PHercParis4/volumes/20260411134726-2.400um-0.2m-78keV-masked.zarr/2';
-const [copy,infer]=inkCalls(sdkCommand('mesh'),cwd=>{mkdirSync(join(cwd,tile),{recursive:true});writeFileSync(join(cwd,tile,'meta.json'),'{}');});
+// Several pieces: a small fragment listed first must not be picked over the main piece.
+const fragment='exports/paris4-W-60/level-0000/component-000000000000/tifxyz';
+const [copy,infer]=inkCalls(sdkCommand('mesh'),cwd=>{for(const [dir,size] of [[fragment,10],[tile,1000]]){mkdirSync(join(cwd,dir),{recursive:true});writeFileSync(join(cwd,dir,'meta.json'),'{}');writeFileSync(join(cwd,dir,'x.tif'),Buffer.alloc(size));}});
 assert.deepEqual(copy,['ct-copy','--tifxyz',tile,'--source',CT,'--voxel-um','9.6','--out','data/ct.zarr'],'2.0 meta.json records no CT address');
 assert.equal(infer[0],'infer');assert.equal(value(infer,'--tifxyz'),tile);
 assert.equal(value(infer,'--ct'),'data/ct.zarr');

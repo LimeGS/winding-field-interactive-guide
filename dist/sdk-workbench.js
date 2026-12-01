@@ -1,5 +1,5 @@
-import { highlightShell } from './highlight.js?v=20261130-cli202';
-import { CT_VOLUMES, CT_SCAN } from './cli-lab.js?v=20261130-cli202';
+import { highlightShell } from './highlight.js?v=20261201-ink03';
+import { CT_VOLUMES, CT_SCAN } from './cli-lab.js?v=20261201-ink03';
 // The official release image: GPU (CUDA) by default; the same tag with -cpu runs without a GPU.
 export const SDK_VERSION = '0.1.1';
 export const SDK_IMAGE = `ghcr.io/limegs/ink-sdk:${SDK_VERSION}`;
@@ -15,9 +15,8 @@ export function sdkCommand(tab='mesh',action='plan') {
     'ink doctor'
   ].join('\n');
   if(tab==='mesh')return [
-    '# 1. Find the first exported surface piece',
-    'TILE="$(dirname "$(find exports/paris4-W-60/level-0000 \\',
-    "  -type f -path '*/tifxyz/meta.json' -print -quit)\")\"",
+    '# 1. Pick the largest exported surface piece (the biggest x.tif)',
+    'TILE="$(dirname "$(ls -S exports/paris4-W-60/level-0000/component-*/tifxyz/x.tif | head -n 1)")"',
     '',
     '# 2. Copy only the CT around it, from the same scan as the export.',
     '#    Large: an estimated 50 GB for the whole piece; read the warning below.',
@@ -44,7 +43,7 @@ export function initSdkWorkbench() {
   tabs.forEach(b=>{const selected=b.dataset.sdkTab===tab;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;});
   root.querySelector('#sdk-panel').setAttribute('aria-labelledby','sdk-tab-'+tab);
   root.querySelector('#sdk-heading').textContent=tab==='mesh'?'From the exported mesh to an ink map.':tab==='setup'?'Install ink-sdk and download Reader V3.':'Compare ink models on your scroll.';
-  root.querySelector('#sdk-description').textContent=tab==='mesh'?'Run in the same folder and terminal as the geometry commands, after Install. Step 1 finds the first exported surface piece, step 2 copies the CT around it, and step 3 renders its depth stack and runs Reader V3 in both depth directions.':tab==='setup'?'Run these in the same folder as the geometry commands. The image already holds ink-sdk, VILLA’s inference code and the renderer; fetch downloads Reader V3’s weights and doctor checks everything.':'Run “From this mesh” first, then compare every compatible profile on its saved 9.6 µm depth stack. Use separately prepared inputs for other resolutions.';
+  root.querySelector('#sdk-description').textContent=tab==='mesh'?'Run in the same folder and terminal as the geometry commands, after Install. Step 1 picks the largest exported surface piece, step 2 copies the CT around it, and step 3 renders its depth stack and runs Reader V3 in both depth directions.':tab==='setup'?'Run these in the same folder as the geometry commands. The image already holds ink-sdk, VILLA’s inference code and the renderer; fetch downloads Reader V3’s weights and doctor checks everything.':'Run “From this mesh” first, then compare every compatible profile on its saved 9.6 µm depth stack. Use separately prepared inputs for other resolutions.';
   root.querySelector('#sdk-fields').hidden=tab!=='compare';
   root.querySelector('#sdk-command').innerHTML=highlightShell(sdkCommand(tab,action.value));
   const warning=tab==='mesh'?"Warning: step 2 copies a lot of CT. 2.0 exports the whole connected piece, so ct-copy downloads the CT around all of it, not one tile. Estimate, not measured: about 50 GB (0.2 GB per 1024 × 1024 area, measured on 1.x, times about 245 such areas), roughly 1.5 hours at the 1.x copy speed, and hours of inference on CPU. Leave about 60 GB of free disk.":null;
