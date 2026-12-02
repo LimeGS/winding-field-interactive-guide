@@ -33,14 +33,18 @@ console.log('Passed: pinned image, ink() runs as the reader in this folder, setu
 
 // The handoff must resolve a real exported tile, including paths with spaces.
 // 2.0 exports one TIFXYZ per connected piece: level-0000/component-*/tifxyz.
-const tile='exports/paris4-W-60/level-0000/component 000000000000/tifxyz';
+const tile='exports/paris4-W-60/level-0000/component-000000000001 main/tifxyz';
 const CT='s3://vesuvius-challenge-open-data/PHercParis4/volumes/20260411134726-2.400um-0.2m-78keV-masked.zarr/2';
-const [copy,infer]=inkCalls(sdkCommand('mesh'),cwd=>{mkdirSync(join(cwd,tile),{recursive:true});writeFileSync(join(cwd,tile,'meta.json'),'{}');});
-assert.deepEqual(copy,['ct-copy','--tifxyz',tile,'--source',CT,'--voxel-um','9.6','--out','data/ct.zarr'],'2.0 meta.json records no CT address');
-assert.equal(infer[0],'infer');assert.equal(value(infer,'--tifxyz'),tile);
+// Several pieces: a small fragment listed first must not be picked over the main piece.
+const fragment='exports/paris4-W-60/level-0000/component-000000000000/tifxyz';
+const [crop,copy,infer]=inkCalls(sdkCommand('mesh'),cwd=>{for(const [dir,size] of [[fragment,10],[tile,1000]]){mkdirSync(join(cwd,dir),{recursive:true});writeFileSync(join(cwd,dir,'meta.json'),'{}');writeFileSync(join(cwd,dir,'x.tif'),Buffer.alloc(size));}});
+// A 1024 x 1024 window of the main piece keeps the first run to ~0.3 GB of CT.
+assert.deepEqual(crop,['crop','--tifxyz',tile,'--size','1024','--out','crops/paris4-W-60'],'crop the main piece, not a fragment');
+assert.deepEqual(copy,['ct-copy','--tifxyz','crops/paris4-W-60','--source',CT,'--voxel-um','9.6','--out','data/ct.zarr'],'2.0 meta.json records no CT address');
+assert.equal(infer[0],'infer');assert.equal(value(infer,'--tifxyz'),'crops/paris4-W-60');
 assert.equal(value(infer,'--ct'),'data/ct.zarr');
 assert.equal(value(infer,'--profile'),'ink_9um@reader-v3');
 assert.equal(value(infer,'--out'),'runs/paris4-ink');
 // The image supplies the renderer, VILLA and its interpreter; the page must not.
 for(const flag of ['--renderer','--villa','--python'])assert(!infer.includes(flag),flag);
-console.log('Passed: mesh-to-ink handoff copies only the piece’s CT from the given scan and infers on the actual exported piece, with space-safe quoting.');
+console.log('Passed: mesh-to-ink handoff crops the largest exported piece, copies only the crop’s CT from the given scan and infers on it, with space-safe quoting.');

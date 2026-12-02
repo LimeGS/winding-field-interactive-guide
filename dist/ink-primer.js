@@ -1,5 +1,5 @@
-import {makeFragment} from './ink-model.js?v=20261130-cli202';
-import {t} from './i18n.js?v=20261130-cli202';
+import {makeFragment} from './ink-model.js?v=20261201-crop04';
+import {t} from './i18n.js?v=20261201-crop04';
 
 const lessons = [
   ['01 / THE INPUT','Keep the depth. Follow the surface.',
